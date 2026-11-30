@@ -57,6 +57,7 @@ export const Carousel = <T,>({
         {...hoverHandlers}
         className={cn(
           'flex snap-x snap-mandatory scrollbar-none gap-2.5 overflow-x-auto overscroll-x-contain py-1 sm:gap-4 [&::-webkit-scrollbar]:hidden',
+          hasControls && 'mask-x-from-[calc(100%-0.5rem)]',
           trackClassName,
         )}
       >
