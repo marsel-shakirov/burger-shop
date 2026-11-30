@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getSessionState, setSessionUser } from '@/entities/session';
-import { PASSWORD_MIN_LENGTH, PASSWORDS_MISMATCH_MESSAGE } from '@/shared/config';
+import { PASSWORD_MIN_LENGTH } from '@/shared/config';
 import { createWrapper } from '@/shared/testing';
 
 import { SignUpForm } from './sign-up-form';
@@ -84,7 +84,7 @@ describe('SignUpForm: валидация', () => {
     fill({ email: 'user@example.com', password: 'secret-123', confirmPassword: 'secret-124' });
     submit();
 
-    expect(screen.getByRole('alert').textContent).toBe(PASSWORDS_MISMATCH_MESSAGE);
+    expect(screen.getByRole('alert').textContent).toBe('Пароли не совпадают');
     expect(getField('Повторите пароль').getAttribute('aria-invalid')).toBe('true');
     expect(getField('Email').hasAttribute('aria-invalid')).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();

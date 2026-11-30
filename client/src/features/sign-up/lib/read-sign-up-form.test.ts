@@ -44,7 +44,7 @@ describe('readSignUpForm', () => {
   ])('возвращает ошибку поля confirmPassword, если повтор %s', (_label, confirmPassword) => {
     expect(readSignUpForm(createFormData({ ...validFields, confirmPassword }))).toEqual({
       ok: false,
-      error: { message: 'Пароли не совпадают', field: 'confirmPassword' },
+      error: { key: 'passwordsMismatch', field: 'confirmPassword' },
     });
   });
 

@@ -1,8 +1,13 @@
 import { auth } from './auth';
+import { errors } from './errors';
 import { profile } from './profile';
 
 export const ru = {
   common: {
+    itemCount_one: '{{count}} товар',
+    itemCount_few: '{{count}} товара',
+    itemCount_many: '{{count}} товаров',
+    itemCount_other: '{{count}} товара',
     loading: 'Загружаем…',
     retry: 'Повторить',
     loadingPage: 'Загружаем страницу…',
@@ -169,5 +174,6 @@ export const ru = {
     slideRole: 'слайд',
   },
   auth,
+  errors,
   profile,
 } as const;

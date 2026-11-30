@@ -1,4 +1,8 @@
 export const profile = {
+  bonusUnit_one: 'бонус',
+  bonusUnit_few: 'бонуса',
+  bonusUnit_many: 'бонусов',
+  bonusUnit_other: 'бонуса',
   title: 'Профиль',
   changeEmail: 'Смена email',
   sendEmail: 'Отправить письмо',

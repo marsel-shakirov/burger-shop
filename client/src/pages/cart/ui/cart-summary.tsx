@@ -17,7 +17,7 @@ interface CartSummaryProps {
 }
 
 export const CartSummary = ({ lines, totalPrice }: CartSummaryProps) => {
-  const { t } = useTranslation(['cart', 'common', 'menu']);
+  const { t, i18n } = useTranslation(['cart', 'common', 'menu']);
 
   const homeSearch = useLastSearch(routes.home);
   const titleId = useId();
@@ -44,7 +44,7 @@ export const CartSummary = ({ lines, totalPrice }: CartSummaryProps) => {
                   }
                   value={
                     <span className="shrink-0 font-bold tabular-nums">
-                      {formatPrice(product.price * entry.quantity)}
+                      {formatPrice(product.price * entry.quantity, i18n.resolvedLanguage)}
                     </span>
                   }
                 />
@@ -58,7 +58,7 @@ export const CartSummary = ({ lines, totalPrice }: CartSummaryProps) => {
               value={totalPrice}
               className="font-display text-2xl font-extrabold tabular-nums sm:text-3xl"
             >
-              {formatPrice(totalPrice)}
+              {formatPrice(totalPrice, i18n.resolvedLanguage)}
             </data>
           </div>
 

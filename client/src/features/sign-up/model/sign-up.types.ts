@@ -1,4 +1,2 @@
-export interface SignUpFormError {
-  message: string;
-  field?: 'confirmPassword';
-}
+import type { FormError } from '@/shared/i18n';
+export type SignUpFormError = FormError<'confirmPassword'>;

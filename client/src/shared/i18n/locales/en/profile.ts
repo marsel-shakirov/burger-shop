@@ -1,4 +1,6 @@
 export const profile = {
+  bonusUnit_one: 'point',
+  bonusUnit_other: 'points',
   title: 'Profile',
   changeEmail: 'Change email',
   sendEmail: 'Send email',

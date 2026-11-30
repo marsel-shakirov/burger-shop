@@ -17,7 +17,7 @@ export const readProfileForm = (section: ProfileSection, formData: FormData): Re
     if (input && !phone) {
       return {
         ok: false,
-        error: { field: 'phone', message: 'Введите номер в формате +7 (900) 123-45-67' },
+        error: { field: 'phone', key: 'invalidPhone' },
       };
     }
 
@@ -27,7 +27,7 @@ export const readProfileForm = (section: ProfileSection, formData: FormData): Re
   const birthDate = parseBirthDate(get('birthDay'), get('birthMonth'), get('birthYear'));
 
   if (!birthDate.ok) {
-    return { ok: false, error: { message: birthDate.error, field: 'birthDate' } };
+    return { ok: false, error: { ...birthDate.error, field: 'birthDate' } };
   }
 
   const gender = get('gender');

@@ -34,9 +34,9 @@ const styles: Record<AddToCartVariant, { button: string; price: string; mark: st
 };
 
 export const AddButton = ({ ref, product, variant, onClick }: AddButtonProps) => {
-  const { t } = useTranslation(['cart', 'common']);
+  const { t, i18n } = useTranslation(['cart', 'common']);
 
-  const price = formatPrice(product.price);
+  const price = formatPrice(product.price, i18n.resolvedLanguage);
   const s = styles[variant];
 
   return (

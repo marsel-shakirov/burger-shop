@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
 import { useCartTotalQuantity } from '@/entities/cart';
-import { formatItemsCount } from '@/shared/lib';
 
 import { CartBody } from './cart-body';
 import { CartHeader } from './cart-header';
@@ -15,7 +14,7 @@ export const CartContent = () => {
   return (
     <section className="flex flex-1 flex-col gap-y-5 pb-8 sm:gap-y-8 sm:pb-12">
       <CartHeader
-        subtitle={isPending ? t('loading') : formatItemsCount(totalQuantity)}
+        subtitle={isPending ? t('loading') : t('itemCount', { count: totalQuantity })}
         action={<ClearCartButton />}
       />
 

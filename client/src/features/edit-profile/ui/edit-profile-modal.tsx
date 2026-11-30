@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Profile } from '@/entities/profile';
+import { useErrorTranslation } from '@/shared/i18n';
 import { ModalForm } from '@/shared/ui/modal-form';
 
 import type { ProfileSection } from '../model/edit-profile.types';
@@ -25,6 +26,7 @@ export const EditProfileModal = ({
   onClose,
 }: EditProfileModalProps) => {
   const { t } = useTranslation(['common', 'profile']);
+  const translateError = useErrorTranslation();
 
   const errorId = useId();
   const { formError, isPending, handleSubmit, handleInput } = useEditProfileForm({
@@ -40,7 +42,7 @@ export const EditProfileModal = ({
       onClose={onClose}
       title={section === 'personal' ? t('profile:personalDetails') : t('phone')}
       errorId={errorId}
-      errorMessage={formError?.message}
+      errorMessage={translateError(formError)}
       isPending={isPending}
       submitLabel={t('save')}
       pendingLabel={t('saving')}

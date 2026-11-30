@@ -1,7 +1,6 @@
-const formatter = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB',
-  maximumFractionDigits: 0,
-});
-
-export const formatPrice = (value: number) => formatter.format(value);
+export const formatPrice = (value: number, locale = 'ru') =>
+  new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'RUB',
+    maximumFractionDigits: 0,
+  }).format(value);

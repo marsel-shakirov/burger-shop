@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { formatItemsCount } from '@/shared/lib';
 import { LoadError } from '@/shared/ui/load-error';
 import { ProductGrid, ProductGridSkeleton } from '@/widgets/product-grid';
 
@@ -17,7 +16,7 @@ interface FavoriteListProps {
 export const FavoriteList = ({
   favorites: { products: favoriteProducts, isPending, isError, retry },
 }: FavoriteListProps) => {
-  const { t } = useTranslation(['favorite', 'product']);
+  const { t } = useTranslation(['favorite', 'product', 'common']);
 
   const { sorting, changeSorting } = useFavoriteSorting();
 
@@ -32,7 +31,7 @@ export const FavoriteList = ({
       ) : (
         <div className="py-4 sm:py-7">
           <div className="text-base font-bold [anchor-name:--sort] lg:text-lg">
-            {formatItemsCount(favoriteProducts.length)},{' '}
+            {t('common:itemCount', { count: favoriteProducts.length })},{' '}
             <ProductSortMenu
               sorting={sorting}
               highlights={getSortHighlights(favoriteProducts)}

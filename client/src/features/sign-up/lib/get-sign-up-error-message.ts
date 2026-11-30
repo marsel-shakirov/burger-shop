@@ -1,28 +1,29 @@
 import { isApiError, isNetworkError } from '@/shared/api';
+import type { ErrorMessage } from '@/shared/i18n';
 import { getWeakPasswordMessage } from '@/shared/lib';
 
-export const getSignUpErrorMessage = (error: unknown): string => {
+export const getSignUpErrorMessage = (error: unknown): ErrorMessage => {
   if (isNetworkError(error)) {
-    return 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз';
+    return { key: 'network' };
   }
 
   if (isApiError(error)) {
     switch (error.code) {
       case 'user_already_exists':
       case 'email_exists':
-        return 'Профиль с этим email уже есть. Войдите в него';
+        return { key: 'profileAlreadyExists' };
       case 'weak_password':
         return getWeakPasswordMessage(error.reasons);
       case 'email_address_invalid':
-        return 'Этот email не подходит. Укажите другой адрес';
+        return { key: 'invalidEmailAddress' };
       case 'over_email_send_rate_limit':
-        return 'Слишком много писем подряд. Попробуйте через несколько минут';
+        return { key: 'tooManyEmails' };
       case 'over_request_rate_limit':
-        return 'Слишком много попыток. Подождите минуту и попробуйте снова';
+        return { key: 'tryAgainInOneMinute' };
       case 'signup_disabled':
-        return 'Регистрация временно закрыта';
+        return { key: 'signUpDisabled' };
     }
   }
 
-  return 'Не получилось создать профиль. Попробуйте ещё раз';
+  return { key: 'signUpFailed' };
 };

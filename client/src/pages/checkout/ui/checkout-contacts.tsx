@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useErrorTranslation } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { FormAlert } from '@/shared/ui/form-alert';
 import { FormField } from '@/shared/ui/form-field';
@@ -45,6 +46,7 @@ export const CheckoutContacts = ({
   onConfirm,
 }: CheckoutContactsProps) => {
   const { t } = useTranslation(['checkout', 'common']);
+  const translateError = useErrorTranslation();
 
   const titleId = useId();
   const { values, nameError, phoneError, commentError, touchField, confirm } = useContactFields(
@@ -84,7 +86,7 @@ export const CheckoutContacts = ({
               onChange={(event) => updateField('customerName', event.target.value)}
               onBlur={() => touchField('customerName')}
             />
-            {nameError && <FormAlert id={nameErrorId}>{nameError}</FormAlert>}
+            {nameError && <FormAlert id={nameErrorId}>{translateError(nameError)}</FormAlert>}
           </>
         )}
       </FormField>
@@ -101,7 +103,7 @@ export const CheckoutContacts = ({
               onValueChange={(value) => updateField('customerPhone', value)}
               onBlur={() => touchField('customerPhone')}
             />
-            {phoneError && <FormAlert id={phoneErrorId}>{phoneError}</FormAlert>}
+            {phoneError && <FormAlert id={phoneErrorId}>{translateError(phoneError)}</FormAlert>}
           </>
         )}
       </FormField>
@@ -127,7 +129,9 @@ export const CheckoutContacts = ({
               onChange={(event) => updateField('customerComment', event.target.value)}
               onBlur={() => touchField('customerComment')}
             />
-            {commentError && <FormAlert id={commentErrorId}>{commentError}</FormAlert>}
+            {commentError && (
+              <FormAlert id={commentErrorId}>{translateError(commentError)}</FormAlert>
+            )}
           </>
         )}
       </FormField>

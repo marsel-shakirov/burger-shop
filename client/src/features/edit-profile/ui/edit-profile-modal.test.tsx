@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import i18next from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Profile } from '@/entities/profile';
@@ -68,6 +69,29 @@ describe('EditProfileModal: личные данные', () => {
       expect(screen.getByLabelText(label).getAttribute('aria-invalid')).toBe('true');
     }
     expect(getField('Имя').hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('переводит показанную ошибку календаря при смене языка', async () => {
+    renderModal('personal', { ...profile, birthDate: '1990-04-07' });
+
+    fireEvent.change(getField('День'), { target: { value: '31' } });
+    submit();
+
+    expect(screen.getByRole('alert').textContent).toBe('В апреле 30 дней. Проверьте день');
+
+    try {
+      await act(async () => {
+        await i18next.changeLanguage('en');
+      });
+
+      expect(screen.getByRole('alert').textContent).toBe('April has 30 days. Check the day');
+      expect(getField('Day').value).toBe('31');
+      expect(getField('Day').getAttribute('aria-invalid')).toBe('true');
+    } finally {
+      await act(async () => {
+        await i18next.changeLanguage('ru');
+      });
+    }
   });
 
   it('без изменений закрывает модалку без запроса', () => {

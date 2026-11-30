@@ -13,7 +13,7 @@ export interface CheckoutLine {
 }
 
 export const CheckoutSummary = ({ lines }: { lines: CheckoutLine[] }) => {
-  const { t } = useTranslation(['orders', 'common']);
+  const { t, i18n } = useTranslation(['orders', 'common']);
 
   const titleId = useId();
 
@@ -34,13 +34,13 @@ export const CheckoutSummary = ({ lines }: { lines: CheckoutLine[] }) => {
                     <div className="min-w-0">
                       <p className="font-bold wrap-anywhere">{product.name}</p>
                       <p className="text-stone-600 tabular-nums">
-                        {quantity} × {formatPrice(product.price)}
+                        {quantity} × {formatPrice(product.price, i18n.resolvedLanguage)}
                       </p>
                     </div>
                   }
                   value={
                     <data value={lineTotal} className="shrink-0 font-bold tabular-nums">
-                      {formatPrice(lineTotal)}
+                      {formatPrice(lineTotal, i18n.resolvedLanguage)}
                     </data>
                   }
                 />
@@ -53,7 +53,7 @@ export const CheckoutSummary = ({ lines }: { lines: CheckoutLine[] }) => {
               value={totalPrice}
               className="font-display text-2xl font-extrabold tabular-nums sm:text-3xl"
             >
-              {formatPrice(totalPrice)}
+              {formatPrice(totalPrice, i18n.resolvedLanguage)}
             </data>
           </div>
         </Receipt.Body>

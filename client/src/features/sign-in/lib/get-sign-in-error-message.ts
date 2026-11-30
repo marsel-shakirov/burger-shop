@@ -1,20 +1,21 @@
 import { isApiError, isNetworkError } from '@/shared/api';
+import type { ErrorMessage } from '@/shared/i18n';
 
-export const getSignInErrorMessage = (error: unknown): string => {
+export const getSignInErrorMessage = (error: unknown): ErrorMessage => {
   if (isNetworkError(error)) {
-    return 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз';
+    return { key: 'network' };
   }
 
   if (isApiError(error)) {
     switch (error.code) {
       case 'invalid_credentials':
-        return 'Неверный email или пароль';
+        return { key: 'invalidCredentials' };
       case 'email_not_confirmed':
-        return 'Email не подтверждён. Перейдите по ссылке из письма BurgerShop';
+        return { key: 'emailNotConfirmed' };
       case 'over_request_rate_limit':
-        return 'Слишком много попыток. Подождите минуту и попробуйте снова';
+        return { key: 'tryAgainInOneMinute' };
     }
   }
 
-  return 'Не получилось войти. Попробуйте ещё раз';
+  return { key: 'signInFailed' };
 };

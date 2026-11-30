@@ -1,3 +1,2 @@
-const dateFormatter = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' });
-
-export const formatOrderDate = (createdAt: string) => dateFormatter.format(new Date(createdAt));
+export const formatOrderDate = (createdAt: string, locale = 'ru') =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(createdAt));

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useErrorTranslation } from '@/shared/i18n';
 import { ModalForm } from '@/shared/ui/modal-form';
 
 import { useChangePasswordForm } from '../model/use-change-password-form';
@@ -20,6 +21,7 @@ export const ChangePasswordModal = ({
   onChanged,
 }: ChangePasswordModalProps) => {
   const { t } = useTranslation(['profile', 'common']);
+  const translateError = useErrorTranslation();
 
   const errorId = useId();
   const { formError, isPending, handleSubmit, handleInput } = useChangePasswordForm({ onChanged });
@@ -30,7 +32,7 @@ export const ChangePasswordModal = ({
       onClose={onClose}
       title={t('changePasswordTitle')}
       errorId={errorId}
-      errorMessage={formError?.message}
+      errorMessage={translateError(formError)}
       isPending={isPending}
       submitLabel={t('changePassword')}
       pendingLabel={t('common:saving')}

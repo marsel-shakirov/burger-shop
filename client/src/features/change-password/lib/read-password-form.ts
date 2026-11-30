@@ -1,11 +1,6 @@
-import {
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  PASSWORDS_MISMATCH_MESSAGE,
-} from '@/shared/config';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/shared/config';
 import { getFormString, getWeakPasswordMessage } from '@/shared/lib';
 
-import { SAME_PASSWORD_MESSAGE } from '../config/change-password.constants';
 import type { PasswordChange, PasswordFormError } from '../model/change-password.types';
 
 type ReadResult = { ok: true; change: PasswordChange } | { ok: false; error: PasswordFormError };
@@ -18,25 +13,25 @@ export const readPasswordForm = (formData: FormData): ReadResult => {
   if (!currentPassword) {
     return {
       ok: false,
-      error: { message: 'Введите текущий пароль', field: 'currentPassword' },
+      error: { key: 'currentPasswordRequired', field: 'currentPassword' },
     };
   }
 
   if (newPassword.length < PASSWORD_MIN_LENGTH || newPassword.length > PASSWORD_MAX_LENGTH) {
     return {
       ok: false,
-      error: { message: getWeakPasswordMessage(['length']), field: 'newPassword' },
+      error: { ...getWeakPasswordMessage(['length']), field: 'newPassword' },
     };
   }
 
   if (newPassword === currentPassword) {
-    return { ok: false, error: { message: SAME_PASSWORD_MESSAGE, field: 'newPassword' } };
+    return { ok: false, error: { key: 'samePassword', field: 'newPassword' } };
   }
 
   if (confirmPassword !== newPassword) {
     return {
       ok: false,
-      error: { message: PASSWORDS_MISMATCH_MESSAGE, field: 'confirmPassword' },
+      error: { key: 'passwordsMismatch', field: 'confirmPassword' },
     };
   }
 

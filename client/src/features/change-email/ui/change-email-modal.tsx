@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useErrorTranslation } from '@/shared/i18n';
 import { ModalForm } from '@/shared/ui/modal-form';
 
 import { useChangeEmailForm } from '../model/use-change-email-form';
@@ -15,6 +16,7 @@ interface ChangeEmailModalProps {
 
 export const ChangeEmailModal = ({ email, open, onClose, onRequested }: ChangeEmailModalProps) => {
   const { t } = useTranslation('profile');
+  const translateError = useErrorTranslation();
 
   const errorId = useId();
   const { formError, isPending, handleSubmit, handleInput } = useChangeEmailForm({
@@ -28,7 +30,7 @@ export const ChangeEmailModal = ({ email, open, onClose, onRequested }: ChangeEm
       onClose={onClose}
       title={t('changeEmail')}
       errorId={errorId}
-      errorMessage={formError?.message}
+      errorMessage={translateError(formError)}
       isPending={isPending}
       submitLabel={t('sendEmail')}
       pendingLabel={t('sendingEmail')}

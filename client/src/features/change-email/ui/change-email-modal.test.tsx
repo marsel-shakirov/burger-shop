@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createWrapper } from '@/shared/testing';
 
-import { SAME_EMAIL_MESSAGE } from '../config/change-email.constants';
 import { ChangeEmailModal } from './change-email-modal';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -56,7 +55,7 @@ describe('ChangeEmailModal', () => {
 
     fillAndSubmit('user@example.com');
 
-    expect(screen.getByRole('alert').textContent).toBe(SAME_EMAIL_MESSAGE);
+    expect(screen.getByRole('alert').textContent).toBe('Новый email должен отличаться от текущего');
     expect(getField('Новый email').getAttribute('aria-invalid')).toBe('true');
     expect(getField('Текущий пароль').hasAttribute('aria-invalid')).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();

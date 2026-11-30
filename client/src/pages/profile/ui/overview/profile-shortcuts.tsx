@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { useFavoritesCount } from '@/entities/favorite';
 import { routes } from '@/shared/config';
-import { cn, formatItemsCount } from '@/shared/lib';
+import { cn } from '@/shared/lib';
 import { ArrowIcon, BagIcon, HeartIcon } from '@/shared/ui/icon';
 
 const rowClassName =
@@ -17,7 +17,7 @@ const getFavoritesLabel = (
   if (isPending) return t('loading');
   if (isError) return t('loadFailed');
 
-  return count > 0 ? formatItemsCount(count) : t('empty');
+  return count > 0 ? t('itemCount', { count }) : t('empty');
 };
 
 export const ProfileShortcuts = () => {

@@ -1,10 +1,18 @@
-import { MONTHS_GENITIVE } from '../config/profile.constants';
+const birthDayOptions = {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+} satisfies Intl.DateTimeFormatOptions;
 
-export const formatBirthDay = (birthDate: string) => {
-  const [, month, day] = birthDate.split('-');
-
-  return `${Number(day)} ${MONTHS_GENITIVE[Number(month) - 1]}`;
+const formatDate = (value: string, locale: string, options: Intl.DateTimeFormatOptions) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.valueOf())
+    ? value
+    : new Intl.DateTimeFormat(locale, options).format(date);
 };
 
-export const formatBirthDate = (birthDate: string) =>
-  `${formatBirthDay(birthDate)} ${birthDate.slice(0, 4)}`;
+export const formatBirthDay = (birthDate: string, locale = 'ru') =>
+  formatDate(birthDate, locale, birthDayOptions);
+
+export const formatBirthDate = (birthDate: string, locale = 'ru') =>
+  formatDate(birthDate, locale, { ...birthDayOptions, year: 'numeric' }).replace(/\s+г\.$/u, '');

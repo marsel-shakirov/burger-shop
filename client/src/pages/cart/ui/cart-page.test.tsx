@@ -98,8 +98,8 @@ describe('CartPage: гостевая корзина с товарами', () => 
     renderPage();
 
     expect(screen.getByText('3 товара')).toBeDefined();
-    expect(await screen.findByRole('heading', { name: 'Чизбургер' })).toBeDefined();
-    expect(screen.getByRole('heading', { name: 'Кола' })).toBeDefined();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Чизбургер' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 2, name: 'Кола' })).toBeDefined();
     expect(within(getSummary()).getByText('Итого').nextElementSibling?.getAttribute('value')).toBe(
       '600',
     );
@@ -107,9 +107,11 @@ describe('CartPage: гостевая корзина с товарами', () => 
 
   it('пересчитывает итог при изменении количества', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'Чизбургер' });
+    const cola = await screen.findByRole('heading', { level: 2, name: 'Кола' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Увеличить количество: Кола' }));
+    fireEvent.click(
+      within(cola.closest('li')!).getByRole('button', { name: 'Увеличить количество: Кола' }),
+    );
 
     expect(screen.getByText('4 товара')).toBeDefined();
     expect(within(getSummary()).getByText('Итого').nextElementSibling?.getAttribute('value')).toBe(
@@ -120,7 +122,7 @@ describe('CartPage: гостевая корзина с товарами', () => 
   it('удаление последней позиции показывает пустую корзину', async () => {
     fillGuestCart(2);
     renderPage();
-    await screen.findByRole('heading', { name: 'Кола' });
+    await screen.findByRole('heading', { level: 2, name: 'Кола' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Удалить Кола из корзины' }));
 
@@ -129,7 +131,7 @@ describe('CartPage: гостевая корзина с товарами', () => 
 
   it('«Очистить корзину» показывает пустую корзину', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'Чизбургер' });
+    await screen.findByRole('heading', { level: 2, name: 'Чизбургер' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Очистить корзину' }));
 
@@ -167,7 +169,7 @@ describe('CartPage: корзина пользователя', () => {
 
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'Гамбургер' })).toBeDefined();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Гамбургер' })).toBeDefined();
     expect(screen.getByText('2 товара')).toBeDefined();
   });
 
@@ -181,7 +183,7 @@ describe('CartPage: корзина пользователя', () => {
     stubApi({ 'GET /api/cart': cart, 'GET /api/products': json(products) });
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
 
-    expect(await screen.findByRole('heading', { name: 'Гамбургер' })).toBeDefined();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Гамбургер' })).toBeDefined();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -197,6 +199,6 @@ describe('CartPage: корзина пользователя', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
 
-    expect(await screen.findByRole('heading', { name: 'Чизбургер' })).toBeDefined();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Чизбургер' })).toBeDefined();
   });
 });

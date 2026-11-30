@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createSubmitEvent, createTestQueryClient, createWrapper } from '@/shared/testing';
 
-import { SAME_EMAIL_MESSAGE } from '../config/change-email.constants';
 import { useChangeEmailForm } from './use-change-email-form';
 
 const CURRENT_EMAIL = 'user@example.com';
@@ -62,7 +61,7 @@ describe('useChangeEmailForm: валидация', () => {
 
     submit(result, { ...validFields, newEmail: CURRENT_EMAIL });
 
-    expect(result.current.formError).toEqual({ message: SAME_EMAIL_MESSAGE, field: 'newEmail' });
+    expect(result.current.formError).toEqual({ key: 'sameEmail', field: 'newEmail' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -124,7 +123,7 @@ describe('useChangeEmailForm: ошибка сервера', () => {
 
     await waitFor(() =>
       expect(result.current.formError).toEqual({
-        message: 'Этот email уже занят другим профилем',
+        key: 'emailInUse',
         field: 'newEmail',
       }),
     );

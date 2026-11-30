@@ -29,4 +29,9 @@ describe('formatBirthDate', () => {
     expect(formatBirthDate('1990-01-01')).toBe('1 января 1990');
     expect(formatBirthDate('1999-12-31')).toBe('31 декабря 1999');
   });
+
+  it('использует английский порядок месяца, дня и года', () => {
+    expect(formatBirthDay('1990-03-07', 'en')).toBe('March 7');
+    expect(formatBirthDate('1990-03-07', 'en')).toBe('March 7, 1990');
+  });
 });

@@ -8,7 +8,7 @@ import { formatPrice } from '@/shared/lib';
 import { Button } from '@/shared/ui/button';
 
 export const OrderHistoryList = ({ userId }: { userId: string }) => {
-  const { t } = useTranslation(['orders', 'common']);
+  const { t, i18n } = useTranslation(['orders', 'common']);
 
   const history = useInfiniteQuery(orderHistoryQueryOptions(userId));
 
@@ -47,12 +47,12 @@ export const OrderHistoryList = ({ userId }: { userId: string }) => {
                     {t('number', { number: order.orderNumber })}
                   </h2>
                   <time dateTime={order.createdAt} className="text-sm text-stone-600">
-                    {formatOrderDate(order.createdAt)}
+                    {formatOrderDate(order.createdAt, i18n.resolvedLanguage)}
                   </time>
                 </div>
                 <div className="text-right">
                   <p className="font-display text-lg font-bold tabular-nums">
-                    {formatPrice(order.totalPrice)}
+                    {formatPrice(order.totalPrice, i18n.resolvedLanguage)}
                   </p>
                   <p className="text-sm text-stone-600">{t(`status.${order.status}`)}</p>
                 </div>

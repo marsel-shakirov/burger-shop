@@ -12,7 +12,7 @@ interface PersonalSummaryProps {
 }
 
 export const PersonalSummary = ({ profile, onEdit }: PersonalSummaryProps) => {
-  const { t } = useTranslation('profile');
+  const { t, i18n } = useTranslation('profile');
 
   const hasPersonalDetails = Boolean(profile.name || profile.birthDate || profile.gender);
 
@@ -31,7 +31,11 @@ export const PersonalSummary = ({ profile, onEdit }: PersonalSummaryProps) => {
           {profile.name || t('askName')}
         </h1>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-stone-600">
-          <p>{profile.birthDate ? formatBirthDate(profile.birthDate) : t('birthDateMissing')}</p>
+          <p>
+            {profile.birthDate
+              ? formatBirthDate(profile.birthDate, i18n.resolvedLanguage)
+              : t('birthDateMissing')}
+          </p>
           <p
             className={cn(
               profile.birthDate && profile.gender && 'md:border-l md:border-stone-200 md:pl-3',

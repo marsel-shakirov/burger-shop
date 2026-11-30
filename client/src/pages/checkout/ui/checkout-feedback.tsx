@@ -61,7 +61,7 @@ export const CheckoutResult = ({
   cartRefreshStatus,
   onRefreshCart,
 }: CheckoutResultProps) => {
-  const { t } = useTranslation(['checkout', 'common']);
+  const { t, i18n } = useTranslation(['checkout', 'common']);
 
   const cartErrorId = useId();
 
@@ -73,7 +73,7 @@ export const CheckoutResult = ({
       <p className="flex items-baseline justify-between gap-3">
         <span>{t('common:total')}</span>
         <data value={order.totalPrice} className="font-display text-2xl font-bold tabular-nums">
-          {formatPrice(order.totalPrice)}
+          {formatPrice(order.totalPrice, i18n.resolvedLanguage)}
         </data>
       </p>
       <PickupDetails />

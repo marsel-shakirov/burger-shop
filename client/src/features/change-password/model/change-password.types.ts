@@ -1,3 +1,4 @@
+import type { FormError } from '@/shared/i18n';
 export type PasswordFormField = 'currentPassword' | 'newPassword' | 'confirmPassword';
 
 export interface PasswordChange {
@@ -5,7 +6,4 @@ export interface PasswordChange {
   newPassword: string;
 }
 
-export interface PasswordFormError {
-  message: string;
-  field?: PasswordFormField;
-}
+export type PasswordFormError = FormError<PasswordFormField>;

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatBonusUnit, useBonus } from '@/entities/bonus';
+import { useBonus } from '@/entities/bonus';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 import { BONUS_HISTORY_LIMIT } from '../../config/profile.constants';
@@ -11,6 +11,8 @@ interface BonusBalanceProps {
 }
 
 const BonusBalance = ({ balance }: BonusBalanceProps) => {
+  const { t } = useTranslation('profile');
+
   return (
     <div className="min-w-0 text-right">
       {balance === undefined ? (
@@ -23,7 +25,7 @@ const BonusBalance = ({ balance }: BonusBalanceProps) => {
           <span className="block font-display text-2xl leading-none font-extrabold wrap-anywhere tabular-nums sm:text-[1.75rem]">
             {balance}
           </span>{' '}
-          <span className="text-xs font-bold">{formatBonusUnit(balance)}</span>
+          <span className="text-xs font-bold">{t('bonusUnit', { count: balance })}</span>
         </data>
       )}
     </div>

@@ -13,7 +13,7 @@ interface BirthdayPromoProps {
 }
 
 export const BirthdayPromo = ({ birthDate, onAddBirthDate }: BirthdayPromoProps) => {
-  const { t } = useTranslation('profile');
+  const { t, i18n } = useTranslation('profile');
 
   const content = (
     <>
@@ -24,7 +24,9 @@ export const BirthdayPromo = ({ birthDate, onAddBirthDate }: BirthdayPromoProps)
         <span className="font-extrabold">{t('birthdayGift')}</span>
         <span className="text-sm leading-snug text-stone-700">
           {birthDate
-            ? t('birthdayPromoScheduled', { date: formatBirthDay(birthDate) })
+            ? t('birthdayPromoScheduled', {
+                date: formatBirthDay(birthDate, i18n.resolvedLanguage),
+              })
             : t('birthdayPromo')}
         </span>
         {!birthDate && (

@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createWrapper } from '@/shared/testing';
 
-import { SAME_PASSWORD_MESSAGE } from '../config/change-password.constants';
 import { ChangePasswordModal } from './change-password-modal';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -62,7 +61,9 @@ describe('ChangePasswordModal', () => {
 
     fillAndSubmit('old-password', 'old-password');
 
-    expect(screen.getByRole('alert').textContent).toBe(SAME_PASSWORD_MESSAGE);
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Новый пароль должен отличаться от текущего',
+    );
     expect(getField('Новый пароль').getAttribute('aria-invalid')).toBe('true');
     expect(getField('Текущий пароль').hasAttribute('aria-invalid')).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();

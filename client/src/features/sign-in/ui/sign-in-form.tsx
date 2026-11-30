@@ -3,6 +3,7 @@ import { type SubmitEvent, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { setSessionUser } from '@/entities/session';
+import { useErrorTranslation } from '@/shared/i18n';
 import { getFormString } from '@/shared/lib';
 import { Button } from '@/shared/ui/button';
 import { FormAlert } from '@/shared/ui/form-alert';
@@ -16,6 +17,7 @@ import { TestUserButtons } from './test-user-button';
 
 export const SignInForm = () => {
   const { t } = useTranslation('auth');
+  const translateError = useErrorTranslation();
 
   const errorId = useId();
   const { mutate, isPending, error, reset } = useMutation({
@@ -67,7 +69,7 @@ export const SignInForm = () => {
         )}
       </FormField>
 
-      {error && <FormAlert id={errorId}>{getSignInErrorMessage(error)}</FormAlert>}
+      {error && <FormAlert id={errorId}>{translateError(getSignInErrorMessage(error))}</FormAlert>}
 
       <div className="flex items-center gap-x-2">
         <p className="font-bold">{t('testUsers')} </p>

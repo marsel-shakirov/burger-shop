@@ -44,7 +44,7 @@ describe('readProfileForm: раздел phone', () => {
   it.each(['+7 999', '+44 7911 123456'])('отклоняет номер %s', (phone) => {
     expect(readProfileForm('phone', createFormData({ phone }))).toEqual({
       ok: false,
-      error: { field: 'phone', message: 'Введите номер в формате +7 (900) 123-45-67' },
+      error: { field: 'phone', key: 'invalidPhone' },
     });
   });
 });
@@ -103,7 +103,7 @@ describe('readProfileForm: раздел personal', () => {
 
     expect(readProfileForm('personal', formData)).toEqual({
       ok: false,
-      error: { message: 'В апреле 30 дней. Проверьте день', field: 'birthDate' },
+      error: { key: 'birthMonthDays', params: { month: 4, days: 30 }, field: 'birthDate' },
     });
   });
 

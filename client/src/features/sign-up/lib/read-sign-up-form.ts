@@ -1,5 +1,4 @@
 import type { AuthCredentials } from '@/entities/session';
-import { PASSWORDS_MISMATCH_MESSAGE } from '@/shared/config';
 import { getFormString } from '@/shared/lib';
 
 import type { SignUpFormError } from '../model/sign-up.types';
@@ -15,7 +14,7 @@ export const readSignUpForm = (formData: FormData): ReadResult => {
   if (confirmPassword !== password) {
     return {
       ok: false,
-      error: { message: PASSWORDS_MISMATCH_MESSAGE, field: 'confirmPassword' },
+      error: { key: 'passwordsMismatch', field: 'confirmPassword' },
     };
   }
 

@@ -22,6 +22,7 @@ const renderHighlight = (
   { sort, order }: FavoriteSorting,
   highlights: SortHighlights,
   t: TFunction<'favorite'>,
+  locale?: string,
 ): ReactNode => {
   if (sort === 'added') return <span className="truncate">{highlights.lastAddedName}</span>;
   if (sort === 'popularity') return <span className="truncate">{highlights.mostPopularName}</span>;
@@ -34,8 +35,8 @@ const renderHighlight = (
     );
   }
   return order === 'asc'
-    ? t('priceFrom', { price: formatPrice(highlights.minPrice) })
-    : t('priceTo', { price: formatPrice(highlights.maxPrice) });
+    ? t('priceFrom', { price: formatPrice(highlights.minPrice, locale) })
+    : t('priceTo', { price: formatPrice(highlights.maxPrice, locale) });
 };
 
 interface ProductSortMenuProps {
@@ -45,7 +46,7 @@ interface ProductSortMenuProps {
 }
 
 export const ProductSortMenu = ({ sorting, highlights, onChange }: ProductSortMenuProps) => {
-  const { t } = useTranslation('favorite');
+  const { t, i18n } = useTranslation('favorite');
 
   const [isOpen, setIsOpen] = useState(false);
   const popoverId = useId();
@@ -119,7 +120,7 @@ export const ProductSortMenu = ({ sorting, highlights, onChange }: ProductSortMe
                       {highlights && (
                         <span className="flex max-w-32 shrink-0 items-baseline gap-x-1 text-sm font-semibold whitespace-nowrap text-stone-500 tabular-nums group-has-checked:text-stone-900 sm:max-w-none">
                           <span className="sr-only">, </span>
-                          {renderHighlight(option, highlights, t)}
+                          {renderHighlight(option, highlights, t, i18n.resolvedLanguage)}
                         </span>
                       )}
                     </span>

@@ -24,7 +24,7 @@ const OrderNotFound = () => {
 };
 
 const OrderReceipt = ({ order }: { order: OrderDetails }) => {
-  const { t } = useTranslation(['orders', 'common']);
+  const { t, i18n } = useTranslation(['orders', 'common']);
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -32,7 +32,7 @@ const OrderReceipt = ({ order }: { order: OrderDetails }) => {
         <h1 className={headingClassName}>{t('number', { number: order.orderNumber })}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <time dateTime={order.createdAt} className="text-stone-600">
-            {formatOrderDate(order.createdAt)}
+            {formatOrderDate(order.createdAt, i18n.resolvedLanguage)}
           </time>
           <span className="rounded-md bg-pickle/60 px-2.5 py-1 font-semibold">
             {t(`status.${order.status}`)}
@@ -52,7 +52,7 @@ const OrderReceipt = ({ order }: { order: OrderDetails }) => {
                   {item.productName}
                 </span>
                 <span className="text-sm whitespace-nowrap text-stone-600 tabular-nums">
-                  {item.quantity} × {formatPrice(item.unitPrice)}
+                  {item.quantity} × {formatPrice(item.unitPrice, i18n.resolvedLanguage)}
                 </span>
               </li>
             ))}
@@ -60,7 +60,7 @@ const OrderReceipt = ({ order }: { order: OrderDetails }) => {
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-dashed border-stone-300 pt-4">
             <span className="font-bold">{t('common:total')}</span>
             <data value={order.totalPrice} className="font-display text-2xl font-bold tabular-nums">
-              {formatPrice(order.totalPrice)}
+              {formatPrice(order.totalPrice, i18n.resolvedLanguage)}
             </data>
           </div>
         </Receipt.Body>

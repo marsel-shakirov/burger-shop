@@ -1,8 +1,10 @@
-import { MIN_BIRTH_YEAR, MONTHS_PREPOSITIONAL } from '../config/edit-profile.constants';
+import type { ErrorMessage } from '@/shared/i18n';
 
-type BirthDateResult = { ok: true; value: string | null } | { ok: false; error: string };
+import { MIN_BIRTH_YEAR } from '../config/edit-profile.constants';
 
-const fail = (error: string): BirthDateResult => ({ ok: false, error });
+type BirthDateResult = { ok: true; value: string | null } | { ok: false; error: ErrorMessage };
+
+const fail = (error: ErrorMessage): BirthDateResult => ({ ok: false, error });
 
 const isEmpty = (value: string) => value === '';
 
@@ -20,34 +22,33 @@ const dateToIso = (date: Date) =>
 const getDaysInMonth = (year: number, month: number) =>
   new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-const getMonthPrepositional = (year: number, month: number) =>
-  month === 2 ? `феврале ${year} года` : MONTHS_PREPOSITIONAL[month - 1];
-
 const validateDate = (day: number, month: number, year: number, today: Date): BirthDateResult => {
   const currentYear = today.getFullYear();
 
   if (!isIntegerInRange(year, MIN_BIRTH_YEAR, currentYear)) {
-    return fail(`Год рождения — от ${MIN_BIRTH_YEAR} до ${currentYear}`);
+    return fail({ key: 'birthYearRange', params: { min: MIN_BIRTH_YEAR, max: currentYear } });
   }
 
   if (!isIntegerInRange(month, 1, 12)) {
-    return fail('Месяц — число от 1 до 12');
+    return fail({ key: 'birthMonthRange' });
   }
 
   if (!isIntegerInRange(day, 1, 31)) {
-    return fail('День — число от 1 до 31');
+    return fail({ key: 'birthDayRange' });
   }
 
   const daysInMonth = getDaysInMonth(year, month);
 
   if (day > daysInMonth) {
-    return fail(`В ${getMonthPrepositional(year, month)} ${daysInMonth} дней. Проверьте день`);
+    return month === 2
+      ? fail({ key: 'birthFebruaryDays', params: { year, days: daysInMonth } })
+      : fail({ key: 'birthMonthDays', params: { month, days: daysInMonth } });
   }
 
   const value = toIsoDate(year, month, day);
 
   if (value > dateToIso(today)) {
-    return fail('Дата рождения не может быть в будущем');
+    return fail({ key: 'birthDateInFuture' });
   }
 
   return { ok: true, value };
@@ -69,7 +70,7 @@ export const parseBirthDate = (
   }
 
   if (parts.some(isEmpty)) {
-    return fail('Укажите день, месяц и год рождения');
+    return fail({ key: 'birthDateIncomplete' });
   }
 
   return validateDate(Number(day), Number(month), Number(year), today);

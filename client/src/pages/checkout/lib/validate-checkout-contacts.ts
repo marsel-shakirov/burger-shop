@@ -1,3 +1,4 @@
+import type { ErrorMessage } from '@/shared/i18n';
 import { normalizeLocalPhone } from '@/shared/lib';
 
 export interface CheckoutContactValues {
@@ -7,25 +8,28 @@ export interface CheckoutContactValues {
 }
 
 export const validateCheckoutContacts = (values: CheckoutContactValues) => {
-  const errors: Partial<Record<keyof CheckoutContactValues, string>> = {};
+  const errors: Partial<Record<keyof CheckoutContactValues, ErrorMessage>> = {};
   const name = values.customerName.trim();
   const phone = normalizeLocalPhone(values.customerPhone);
   const comment = values.customerComment.trim();
 
+  const maxNameLength = 100;
+  const maxCommentLength = 500;
+
   if (!name) {
-    errors.customerName = 'Введите имя';
-  } else if (name.length > 100) {
-    errors.customerName = 'Имя должно быть не длиннее 100 символов';
+    errors.customerName = { key: 'nameRequired' };
+  } else if (name.length > maxNameLength) {
+    errors.customerName = { key: 'nameTooLong', params: { max: maxNameLength } };
   }
 
   if (!values.customerPhone.trim()) {
-    errors.customerPhone = 'Введите телефон';
+    errors.customerPhone = { key: 'phoneRequired' };
   } else if (!phone) {
-    errors.customerPhone = 'Введите номер в формате +7 (900) 123-45-67';
+    errors.customerPhone = { key: 'invalidPhone' };
   }
 
-  if (comment.length > 500) {
-    errors.customerComment = 'Комментарий должен быть не длиннее 500 символов';
+  if (comment.length > maxCommentLength) {
+    errors.customerComment = { key: 'commentTooLong', params: { max: maxCommentLength } };
   }
 
   return {

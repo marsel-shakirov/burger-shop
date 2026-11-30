@@ -20,7 +20,7 @@ describe('parseBirthDate: заполнение полей', () => {
   ])('требует заполнить все поля, если не указан %s', (_field, day, month, year) => {
     expect(parseBirthDate(day, month, year, today)).toEqual({
       ok: false,
-      error: 'Укажите день, месяц и год рождения',
+      error: { key: 'birthDateIncomplete' },
     });
   });
 
@@ -40,7 +40,7 @@ describe('parseBirthDate: диапазоны года, месяца и дня', 
   it.each(['1899', '2027', '19a0', '1990.5'])('отклоняет год %s', (year) => {
     expect(parseBirthDate('7', '3', year, today)).toEqual({
       ok: false,
-      error: 'Год рождения — от 1900 до 2026',
+      error: { key: 'birthYearRange', params: { min: 1900, max: 2026 } },
     });
   });
 
@@ -51,28 +51,28 @@ describe('parseBirthDate: диапазоны года, месяца и дня', 
   it.each(['0', '13', 'abc', '1.5'])('отклоняет месяц %s', (month) => {
     expect(parseBirthDate('7', month, '1990', today)).toEqual({
       ok: false,
-      error: 'Месяц — число от 1 до 12',
+      error: { key: 'birthMonthRange' },
     });
   });
 
   it.each(['0', '32', 'abc', '1.5'])('отклоняет день %s', (day) => {
     expect(parseBirthDate(day, '3', '1990', today)).toEqual({
       ok: false,
-      error: 'День — число от 1 до 31',
+      error: { key: 'birthDayRange' },
     });
   });
 
   it('проверяет год раньше месяца и дня', () => {
     expect(parseBirthDate('40', '13', '1800', today)).toEqual({
       ok: false,
-      error: 'Год рождения — от 1900 до 2026',
+      error: { key: 'birthYearRange', params: { min: 1900, max: 2026 } },
     });
   });
 
   it('проверяет месяц раньше дня', () => {
     expect(parseBirthDate('40', '13', '1990', today)).toEqual({
       ok: false,
-      error: 'Месяц — число от 1 до 12',
+      error: { key: 'birthMonthRange' },
     });
   });
 });
@@ -81,14 +81,14 @@ describe('parseBirthDate: календарь', () => {
   it('отклоняет 31-е число в месяце из 30 дней', () => {
     expect(parseBirthDate('31', '4', '1990', today)).toEqual({
       ok: false,
-      error: 'В апреле 30 дней. Проверьте день',
+      error: { key: 'birthMonthDays', params: { month: 4, days: 30 } },
     });
   });
 
   it('отклоняет 29 февраля в невисокосный год и называет год', () => {
     expect(parseBirthDate('29', '2', '2023', today)).toEqual({
       ok: false,
-      error: 'В феврале 2023 года 28 дней. Проверьте день',
+      error: { key: 'birthFebruaryDays', params: { year: 2023, days: 28 } },
     });
   });
 
@@ -103,7 +103,7 @@ describe('parseBirthDate: календарь', () => {
   it('отклоняет дату в будущем в текущем году', () => {
     expect(parseBirthDate('16', '5', '2026', today)).toEqual({
       ok: false,
-      error: 'Дата рождения не может быть в будущем',
+      error: { key: 'birthDateInFuture' },
     });
   });
 });

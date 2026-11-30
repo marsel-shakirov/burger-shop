@@ -38,11 +38,11 @@ const controlsStyles: Record<
 };
 
 const CartLineTotal = ({ price, quantity }: CartLineTotalProps) => {
-  const { t } = useTranslation('cart');
+  const { t, i18n } = useTranslation('cart');
 
   return (
     <span className="flex flex-col items-center gap-y-px">
-      <span className="font-display">{formatPrice(price * quantity)}</span>
+      <span className="font-display">{formatPrice(price * quantity, i18n.resolvedLanguage)}</span>
       <span className="text-[0.8125rem] font-medium">{t('quantityInCart', { quantity })}</span>
     </span>
   );

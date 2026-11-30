@@ -18,7 +18,7 @@ interface CartItemProps {
 }
 
 export const CartItem = ({ product, entry }: CartItemProps) => {
-  const { t } = useTranslation(['cart', 'product']);
+  const { t, i18n } = useTranslation(['cart', 'product']);
 
   const linePrice = product.price * entry.quantity;
 
@@ -52,7 +52,7 @@ export const CartItem = ({ product, entry }: CartItemProps) => {
           })}
         </p>
         <p className="text-sm leading-tight font-bold text-stone-600 tabular-nums">
-          {t('pricePerItem', { price: formatPrice(product.price) })}
+          {t('pricePerItem', { price: formatPrice(product.price, i18n.resolvedLanguage) })}
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export const CartItem = ({ product, entry }: CartItemProps) => {
 
         <div className="text-right sm:col-start-4 sm:row-start-1">
           <data value={linePrice} className="font-display text-lg font-bold tabular-nums">
-            {formatPrice(linePrice)}
+            {formatPrice(linePrice, i18n.resolvedLanguage)}
           </data>
         </div>
       </div>

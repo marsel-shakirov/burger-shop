@@ -2,17 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '@/shared/api';
 
-import { SAME_EMAIL_MESSAGE } from '../config/change-email.constants';
 import { getChangeEmailError } from './get-change-email-error';
 
-const FALLBACK_ERROR = { message: 'Не удалось сменить email. Попробуйте ещё раз' };
+const FALLBACK_ERROR = { key: 'changeEmailFailed' };
 
 const apiError = (code?: string, status = 400) => new ApiError(status, { code });
 
 describe('getChangeEmailError: сетевые и неизвестные ошибки', () => {
   it('сообщает об отсутствии связи при сетевой ошибке без привязки к полю', () => {
     expect(getChangeEmailError(new TypeError('Failed to fetch'))).toEqual({
-      message: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз',
+      key: 'network',
     });
   });
 
@@ -40,25 +39,25 @@ describe('getChangeEmailError: сетевые и неизвестные ошиб
 describe('getChangeEmailError: ошибки полей', () => {
   it('привязывает неверный текущий пароль к полю currentPassword', () => {
     expect(getChangeEmailError(apiError('invalid_current_password'))).toEqual({
-      message: 'Текущий пароль указан неверно',
+      key: 'invalidCurrentPassword',
       field: 'currentPassword',
     });
   });
 
   it.each([
-    ['same_email', SAME_EMAIL_MESSAGE],
-    ['email_exists', 'Этот email уже занят другим профилем'],
-    ['email_address_invalid', 'Этот email не подходит. Укажите другой адрес'],
+    ['same_email', { key: 'sameEmail' }],
+    ['email_exists', { key: 'emailInUse' }],
+    ['email_address_invalid', { key: 'invalidEmailAddress' }],
   ])('привязывает код %s к полю newEmail', (code, message) => {
-    expect(getChangeEmailError(apiError(code, 422))).toEqual({ message, field: 'newEmail' });
+    expect(getChangeEmailError(apiError(code, 422))).toEqual({ ...message, field: 'newEmail' });
   });
 });
 
 describe('getChangeEmailError: ошибки без поля', () => {
   it.each([
-    ['over_email_send_rate_limit', 'Слишком много писем подряд. Попробуйте через несколько минут'],
-    ['over_request_rate_limit', 'Слишком много попыток. Подождите час и попробуйте снова'],
+    ['over_email_send_rate_limit', { key: 'tooManyEmails' }],
+    ['over_request_rate_limit', { key: 'tryAgainInOneHour' }],
   ])('для кода %s возвращает понятное сообщение', (code, message) => {
-    expect(getChangeEmailError(apiError(code, 429))).toEqual({ message });
+    expect(getChangeEmailError(apiError(code, 429))).toEqual(message);
   });
 });

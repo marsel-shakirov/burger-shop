@@ -3,6 +3,7 @@ import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { setSessionUser } from '@/entities/session';
+import { useErrorTranslation } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { FormAlert } from '@/shared/ui/form-alert';
 import { FormField } from '@/shared/ui/form-field';
@@ -22,6 +23,7 @@ interface SignUpFormProps {
 
 export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
   const { t } = useTranslation('auth');
+  const translateError = useErrorTranslation();
 
   const passwordHintId = useId();
   const errorId = useId();
@@ -29,7 +31,7 @@ export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
   const [validationError, setValidationError] = useState<SignUpFormError | null>(null);
   const { mutate, isPending, error, reset } = useMutation({ mutationFn: signUp });
 
-  const errorMessage = validationError?.message ?? (error ? getSignUpErrorMessage(error) : null);
+  const errorMessage = translateError(validationError ?? (error && getSignUpErrorMessage(error)));
   const isServerError = !validationError && !!error;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {

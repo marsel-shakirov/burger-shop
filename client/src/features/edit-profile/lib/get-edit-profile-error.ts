@@ -1,21 +1,22 @@
 import { isApiError, isNetworkError } from '@/shared/api';
 
+import { NAME_MAX_LENGTH } from '../config/edit-profile.constants';
 import type { ProfileFormError } from '../model/edit-profile.types';
 
 const invalidFieldErrors = new Map<string, ProfileFormError>([
-  ['invalid_name', { field: 'name', message: 'Имя должно быть не длиннее 50 символов' }],
-  ['invalid_phone', { field: 'phone', message: 'Проверьте номер в формате +7 (900) 123-45-67' }],
-  ['invalid_birth_date', { field: 'birthDate', message: 'Проверьте дату рождения' }],
-  ['invalid_gender', { field: 'gender', message: 'Выберите пол из списка' }],
+  ['invalid_name', { field: 'name', key: 'nameTooLong', params: { max: NAME_MAX_LENGTH } }],
+  ['invalid_phone', { field: 'phone', key: 'checkPhone' }],
+  ['invalid_birth_date', { field: 'birthDate', key: 'checkBirthDate' }],
+  ['invalid_gender', { field: 'gender', key: 'invalidGender' }],
 ]);
 
 export const getEditProfileError = (error: unknown): ProfileFormError => {
   if (isNetworkError(error)) {
-    return { message: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз' };
+    return { key: 'network' };
   }
 
   const fieldError =
     isApiError(error) && error.code ? invalidFieldErrors.get(error.code) : undefined;
 
-  return fieldError ?? { message: 'Не удалось сохранить. Попробуйте ещё раз' };
+  return fieldError ?? { key: 'saveProfileFailed' };
 };

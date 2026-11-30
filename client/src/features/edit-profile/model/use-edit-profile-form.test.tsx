@@ -76,7 +76,7 @@ describe('useEditProfileForm: валидация', () => {
     submit(result, { ...personalFields, birthDay: '' });
 
     expect(result.current.formError).toEqual({
-      message: 'Укажите день, месяц и год рождения',
+      key: 'birthDateIncomplete',
       field: 'birthDate',
     });
     expect(fetchMock).not.toHaveBeenCalled();

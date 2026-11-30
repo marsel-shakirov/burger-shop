@@ -4,14 +4,14 @@ import { ApiError } from '@/shared/api';
 
 import { getEditProfileError } from './get-edit-profile-error';
 
-const FALLBACK_ERROR = { message: 'Не удалось сохранить. Попробуйте ещё раз' };
+const FALLBACK_ERROR = { key: 'saveProfileFailed' };
 
 const apiError = (code?: string, status = 400) => new ApiError(status, { code });
 
 describe('getEditProfileError: сетевые и неизвестные ошибки', () => {
   it('сообщает об отсутствии связи при сетевой ошибке без привязки к полю', () => {
     expect(getEditProfileError(new TypeError('Failed to fetch'))).toEqual({
-      message: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз',
+      key: 'network',
     });
   });
 
@@ -49,18 +49,18 @@ describe('getEditProfileError: сетевые и неизвестные ошиб
 
 describe('getEditProfileError: ошибки полей', () => {
   it.each([
-    ['invalid_name', 'name', 'Имя должно быть не длиннее 50 символов'],
-    ['invalid_phone', 'phone', 'Проверьте номер в формате +7 (900) 123-45-67'],
-    ['invalid_birth_date', 'birthDate', 'Проверьте дату рождения'],
-    ['invalid_gender', 'gender', 'Выберите пол из списка'],
+    ['invalid_name', 'name', { key: 'nameTooLong', params: { max: 50 } }],
+    ['invalid_phone', 'phone', { key: 'checkPhone' }],
+    ['invalid_birth_date', 'birthDate', { key: 'checkBirthDate' }],
+    ['invalid_gender', 'gender', { key: 'invalidGender' }],
   ])('для кода %s привязывает ошибку к полю %s', (code, field, message) => {
-    expect(getEditProfileError(apiError(code))).toEqual({ field, message });
+    expect(getEditProfileError(apiError(code))).toEqual({ field, ...message });
   });
 
   it('не зависит от HTTP-статуса ответа', () => {
     expect(getEditProfileError(apiError('invalid_phone', 422))).toEqual({
       field: 'phone',
-      message: 'Проверьте номер в формате +7 (900) 123-45-67',
+      key: 'checkPhone',
     });
   });
 });

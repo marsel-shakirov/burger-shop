@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { SAME_EMAIL_MESSAGE } from '../config/change-email.constants';
 import { readEmailForm } from './read-email-form';
 
 const CURRENT_EMAIL = 'user@example.com';
@@ -38,7 +37,7 @@ describe('readEmailForm', () => {
   ])('требует новый email, если он %s', (_label, newEmail) => {
     expect(readEmailForm(createFormData({ ...validFields, newEmail }), CURRENT_EMAIL)).toEqual({
       ok: false,
-      error: { message: 'Введите новый email', field: 'newEmail' },
+      error: { key: 'newEmailRequired', field: 'newEmail' },
     });
   });
 
@@ -48,7 +47,7 @@ describe('readEmailForm', () => {
   ])('отклоняет новый email, который %s', (_label, newEmail) => {
     expect(readEmailForm(createFormData({ ...validFields, newEmail }), CURRENT_EMAIL)).toEqual({
       ok: false,
-      error: { message: SAME_EMAIL_MESSAGE, field: 'newEmail' },
+      error: { key: 'sameEmail', field: 'newEmail' },
     });
   });
 
@@ -57,14 +56,14 @@ describe('readEmailForm', () => {
 
     expect(readEmailForm(formData, CURRENT_EMAIL)).toEqual({
       ok: false,
-      error: { message: 'Введите текущий пароль', field: 'currentPassword' },
+      error: { key: 'currentPasswordRequired', field: 'currentPassword' },
     });
   });
 
   it('проверяет email раньше пароля', () => {
     expect(readEmailForm(new FormData(), CURRENT_EMAIL)).toEqual({
       ok: false,
-      error: { message: 'Введите новый email', field: 'newEmail' },
+      error: { key: 'newEmailRequired', field: 'newEmail' },
     });
   });
 });

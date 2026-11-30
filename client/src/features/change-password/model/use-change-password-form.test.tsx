@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createSubmitEvent, createTestQueryClient, createWrapper } from '@/shared/testing';
 
-import { SAME_PASSWORD_MESSAGE } from '../config/change-password.constants';
 import { useChangePasswordForm } from './use-change-password-form';
 
 const validFields = {
@@ -65,7 +64,7 @@ describe('useChangePasswordForm: валидация', () => {
     submit(result, { ...validFields, newPassword: validFields.currentPassword });
 
     expect(result.current.formError).toEqual({
-      message: SAME_PASSWORD_MESSAGE,
+      key: 'samePassword',
       field: 'newPassword',
     });
     expect(fetchMock).not.toHaveBeenCalled();
@@ -135,7 +134,7 @@ describe('useChangePasswordForm: ошибка сервера', () => {
 
     await waitFor(() =>
       expect(result.current.formError).toEqual({
-        message: 'Текущий пароль указан неверно',
+        key: 'invalidCurrentPassword',
         field: 'currentPassword',
       }),
     );

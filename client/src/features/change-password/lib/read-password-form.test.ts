@@ -40,7 +40,7 @@ describe('readPasswordForm', () => {
   it('требует текущий пароль', () => {
     expect(readPasswordForm(createFormData({ ...validFields, currentPassword: '' }))).toEqual({
       ok: false,
-      error: { message: 'Введите текущий пароль', field: 'currentPassword' },
+      error: { key: 'currentPasswordRequired', field: 'currentPassword' },
     });
   });
 
@@ -52,7 +52,7 @@ describe('readPasswordForm', () => {
 
     expect(readPasswordForm(formData)).toEqual({
       ok: false,
-      error: { message: 'Пароль должен быть от 8 до 72 символов', field: 'newPassword' },
+      error: { key: 'passwordLength', params: { min: 8, max: 72 }, field: 'newPassword' },
     });
   });
 
@@ -74,7 +74,7 @@ describe('readPasswordForm', () => {
 
     expect(readPasswordForm(formData)).toEqual({
       ok: false,
-      error: { message: 'Новый пароль должен отличаться от текущего', field: 'newPassword' },
+      error: { key: 'samePassword', field: 'newPassword' },
     });
   });
 
@@ -83,7 +83,7 @@ describe('readPasswordForm', () => {
 
     expect(readPasswordForm(formData)).toEqual({
       ok: false,
-      error: { message: 'Пароли не совпадают', field: 'confirmPassword' },
+      error: { key: 'passwordsMismatch', field: 'confirmPassword' },
     });
   });
 
@@ -99,7 +99,7 @@ describe('readPasswordForm', () => {
   it('считает отсутствующие поля пустыми', () => {
     expect(readPasswordForm(new FormData())).toEqual({
       ok: false,
-      error: { message: 'Введите текущий пароль', field: 'currentPassword' },
+      error: { key: 'currentPasswordRequired', field: 'currentPassword' },
     });
   });
 });

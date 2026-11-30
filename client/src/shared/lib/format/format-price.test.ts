@@ -20,4 +20,8 @@ describe('formatPrice', () => {
     expect(formatPrice(99.6)).toBe('100 ₽');
     expect(formatPrice(99.4)).toBe('99 ₽');
   });
+
+  it('форматирует рубли в английской локали', () => {
+    expect(formatPrice(1250, 'en')).toBe('RUB 1,250');
+  });
 });

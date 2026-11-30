@@ -4,19 +4,18 @@ import { getWeakPasswordMessage } from './get-weak-password-message';
 
 describe('getWeakPasswordMessage', () => {
   it('сообщает об утечке, если пароль найден в базе утечек', () => {
-    expect(getWeakPasswordMessage(['pwned'])).toBe(
-      'Этот пароль встречался в утечках данных. Придумайте другой',
-    );
+    expect(getWeakPasswordMessage(['pwned'])).toEqual({ key: 'passwordLeaked' });
   });
 
   it('сообщает о допустимой длине пароля', () => {
-    expect(getWeakPasswordMessage(['length'])).toBe('Пароль должен быть от 8 до 72 символов');
+    expect(getWeakPasswordMessage(['length'])).toEqual({
+      key: 'passwordLength',
+      params: { min: 8, max: 72 },
+    });
   });
 
   it('ставит утечку выше длины, если причин несколько', () => {
-    expect(getWeakPasswordMessage(['length', 'pwned'])).toBe(
-      'Этот пароль встречался в утечках данных. Придумайте другой',
-    );
+    expect(getWeakPasswordMessage(['length', 'pwned'])).toEqual({ key: 'passwordLeaked' });
   });
 
   it.each([
@@ -24,8 +23,6 @@ describe('getWeakPasswordMessage', () => {
     ['список причин пуст', []],
     ['причина неизвестна', ['characters']],
   ])('требует сложный пароль, если %s', (_label, reasons) => {
-    expect(getWeakPasswordMessage(reasons)).toBe(
-      'Пароль должен содержать заглавную букву, цифру и спецсимвол',
-    );
+    expect(getWeakPasswordMessage(reasons)).toEqual({ key: 'passwordRequirements' });
   });
 });
