@@ -17,7 +17,7 @@ const order: OrderDetails = {
 
 const fetchMock = vi.fn<typeof fetch>();
 const queryClient = new QueryClient();
-const options = orderDetailsQueryOptions('user-1', order.id);
+const options = orderDetailsQueryOptions('user-1', order.id, 'ru');
 
 beforeEach(() => vi.stubGlobal('fetch', fetchMock));
 
@@ -35,15 +35,37 @@ describe('orderDetailsQueryOptions', () => {
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const [path, init] = fetchMock.mock.calls[0] ?? [];
-    expect(path).toBe(`/api/orders/${order.id}`);
+    expect(path).toBe(`/api/orders/${order.id}?locale=ru`);
     expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(queryClient.getQueryData(options.queryKey)).toEqual(order);
     expect(
-      queryClient.getQueryData(orderDetailsQueryOptions('user-2', order.id).queryKey),
+      queryClient.getQueryData(orderDetailsQueryOptions('user-2', order.id, 'ru').queryKey),
     ).toBeUndefined();
     expect(
-      queryClient.getQueryData(orderDetailsQueryOptions('user-1', 'order-2').queryKey),
+      queryClient.getQueryData(orderDetailsQueryOptions('user-1', 'order-2', 'ru').queryKey),
     ).toBeUndefined();
+  });
+
+  it('хранит русский и английский варианты заказа отдельно', async () => {
+    const english = {
+      ...order,
+      items: [{ lineNumber: 1, productName: 'Burger', unitPrice: 300, quantity: 2 }],
+    };
+    const englishOptions = orderDetailsQueryOptions('user-1', order.id, 'en');
+    fetchMock
+      .mockResolvedValueOnce(Response.json(order))
+      .mockResolvedValueOnce(Response.json(english));
+
+    await queryClient.query(options);
+    await expect(queryClient.query(englishOptions)).resolves.toEqual(english);
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      `/api/orders/${order.id}?locale=en`,
+      expect.any(Object),
+    );
+    expect(queryClient.getQueryData(options.queryKey)).toEqual(order);
+    expect(queryClient.getQueryData(englishOptions.queryKey)).toEqual(english);
   });
 
   it('передаёт статус и код ошибки отсутствующего заказа без автоматического повтора', async () => {
