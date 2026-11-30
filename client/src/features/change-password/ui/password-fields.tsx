@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { FormField } from '@/shared/ui/form-field';
 import { PasswordInput } from '@/shared/ui/password-input';
@@ -12,13 +13,15 @@ interface PasswordFieldsProps {
 }
 
 export const PasswordFields = ({ invalidField, errorId }: PasswordFieldsProps) => {
+  const { t } = useTranslation(['profile', 'auth']);
+
   const passwordHintId = useId();
   const [newPasswordLength, setNewPasswordLength] = useState(0);
 
   return (
     <>
       <FormField
-        label="Текущий пароль"
+        label={t('currentPassword')}
         invalid={invalidField === 'currentPassword'}
         errorId={errorId}
       >
@@ -27,14 +30,14 @@ export const PasswordFields = ({ invalidField, errorId }: PasswordFieldsProps) =
             {...controlProps}
             name="currentPassword"
             autoComplete="current-password"
-            placeholder="введите текущий пароль"
+            placeholder={t('currentPasswordPlaceholder')}
             required
           />
         )}
       </FormField>
 
       <FormField
-        label="Новый пароль"
+        label={t('newPassword')}
         invalid={invalidField === 'newPassword'}
         errorId={errorId}
         hintId={passwordHintId}
@@ -45,7 +48,7 @@ export const PasswordFields = ({ invalidField, errorId }: PasswordFieldsProps) =
               {...controlProps}
               name="newPassword"
               autoComplete="new-password"
-              placeholder="придумайте новый пароль"
+              placeholder={t('newPasswordPlaceholder')}
               required
               onChange={(event) => setNewPasswordLength(event.currentTarget.value.length)}
             />
@@ -55,7 +58,7 @@ export const PasswordFields = ({ invalidField, errorId }: PasswordFieldsProps) =
       </FormField>
 
       <FormField
-        label="Повторите пароль"
+        label={t('auth:repeatPassword')}
         invalid={invalidField === 'confirmPassword'}
         errorId={errorId}
       >
@@ -64,7 +67,7 @@ export const PasswordFields = ({ invalidField, errorId }: PasswordFieldsProps) =
             {...controlProps}
             name="confirmPassword"
             autoComplete="new-password"
-            placeholder="повторите новый пароль"
+            placeholder={t('repeatNewPasswordPlaceholder')}
             required
           />
         )}

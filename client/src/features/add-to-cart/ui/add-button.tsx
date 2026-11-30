@@ -1,4 +1,5 @@
 import type { Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Product } from '@/entities/product';
 import { cn, formatPrice } from '@/shared/lib';
@@ -33,6 +34,8 @@ const styles: Record<AddToCartVariant, { button: string; price: string; mark: st
 };
 
 export const AddButton = ({ ref, product, variant, onClick }: AddButtonProps) => {
+  const { t } = useTranslation(['cart', 'common']);
+
   const price = formatPrice(product.price);
   const s = styles[variant];
 
@@ -40,13 +43,13 @@ export const AddButton = ({ ref, product, variant, onClick }: AddButtonProps) =>
     <button
       ref={ref}
       type="button"
-      aria-label={`Добавить ${product.name} в корзину, ${price}`}
+      aria-label={t('addProduct', { name: product.name, price })}
       onClick={onClick}
       className={cn(base.button, s.button)}
     >
       <span className={cn(base.price, s.price)}>{price}</span>
       <span className={s.mark}>
-        {variant === 'details' && 'Добавить'}
+        {variant === 'details' && t('common:add')}
         <PlusIcon className="size-3" />
       </span>
     </button>

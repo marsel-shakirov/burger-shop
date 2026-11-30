@@ -1,10 +1,12 @@
+import { useTranslation } from 'react-i18next';
+
 import {
   type CartEntry,
   MAX_ITEM_QUANTITY,
   MIN_ITEM_QUANTITY,
   useCartActions,
 } from '@/entities/cart';
-import { type Product, PRODUCT_UNIT_LABEL } from '@/entities/product';
+import type { Product } from '@/entities/product';
 import { ToggleFavoriteButton } from '@/features/toggle-favorite';
 import { formatPrice } from '@/shared/lib';
 import { DeleteIcon } from '@/shared/ui/icon';
@@ -16,6 +18,8 @@ interface CartItemProps {
 }
 
 export const CartItem = ({ product, entry }: CartItemProps) => {
+  const { t } = useTranslation(['cart', 'product']);
+
   const linePrice = product.price * entry.quantity;
 
   const { decrementItem, incrementItem, removeItem } = useCartActions();
@@ -42,10 +46,13 @@ export const CartItem = ({ product, entry }: CartItemProps) => {
         <h2 className="line-clamp-2 font-bold">{product.name}</h2>
 
         <p className="text-xs leading-tight text-stone-500">
-          {`${product.amount} ${PRODUCT_UNIT_LABEL[product.unit]}`}
+          {t('product:amount', {
+            amount: product.amount,
+            unit: t(`product:units.${product.unit}`),
+          })}
         </p>
         <p className="text-sm leading-tight font-bold text-stone-600 tabular-nums">
-          {`${formatPrice(product.price)} за шт`}
+          {t('pricePerItem', { price: formatPrice(product.price) })}
         </p>
       </div>
 
@@ -55,7 +62,7 @@ export const CartItem = ({ product, entry }: CartItemProps) => {
           type="button"
           onClick={() => removeItem(entry.productId)}
           className="grid size-7 cursor-pointer place-items-center rounded-md bg-stone-100 text-stone-400 focus-ring transition-colors duration-150 hover:bg-stone-200 hover:text-red-600"
-          aria-label={`Удалить ${product.name} из корзины`}
+          aria-label={t('removeProduct', { name: product.name })}
         >
           <DeleteIcon className="size-5" />
         </button>

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { isNetworkError } from '@/shared/api';
 import { LoadError } from '@/shared/ui/load-error';
 
@@ -7,11 +9,11 @@ interface CatalogFiltersErrorProps {
 }
 
 export const CatalogFiltersError = ({ error, onRetry }: CatalogFiltersErrorProps) => {
+  const { t } = useTranslation('menu');
+
   return (
     <LoadError
-      message={
-        isNetworkError(error) ? 'Нет связи с сервером, меню не загрузилось' : 'Меню не загрузилось'
-      }
+      message={isNetworkError(error) ? t('networkError') : t('loadFailed')}
       onRetry={onRetry}
     />
   );

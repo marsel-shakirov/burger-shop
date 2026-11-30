@@ -1,13 +1,23 @@
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+
 export interface PageMetaProps {
-  title: string;
+  title?: string;
   noindex?: boolean;
 }
 
 export const PageMeta = ({ title, noindex = false }: PageMetaProps) => {
-  return (
-    <>
-      <title>{`${title} — BurgerShop`}</title>
-      {noindex && <meta name="robots" content="noindex" />}
-    </>
-  );
+  const { t } = useTranslation();
+  const documentTitle = title === undefined ? t('storeTitle') : t('pageTitle', { title });
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = documentTitle;
+
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [documentTitle]);
+
+  return noindex ? <meta name="robots" content="noindex" /> : null;
 };

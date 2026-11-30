@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { setSessionUser } from '@/entities/session';
 import { Button } from '@/shared/ui/button';
@@ -20,6 +21,8 @@ interface SignUpFormProps {
 }
 
 export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
+  const { t } = useTranslation('auth');
+
   const passwordHintId = useId();
   const errorId = useId();
   const [passwordLength, setPasswordLength] = useState(0);
@@ -61,7 +64,7 @@ export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
 
   return (
     <form onSubmit={handleSubmit} onInput={handleInput} className="flex flex-col gap-y-5">
-      <FormField label="Email" invalid={isServerError} errorId={errorId}>
+      <FormField label={t('email')} invalid={isServerError} errorId={errorId}>
         {(controlProps) => (
           <TextInput
             {...controlProps}
@@ -69,21 +72,26 @@ export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="введите email"
+            placeholder={t('emailPlaceholder')}
             defaultValue={defaultEmail}
             required
           />
         )}
       </FormField>
 
-      <FormField label="Пароль" invalid={isServerError} errorId={errorId} hintId={passwordHintId}>
+      <FormField
+        label={t('password')}
+        invalid={isServerError}
+        errorId={errorId}
+        hintId={passwordHintId}
+      >
         {(controlProps) => (
           <>
             <PasswordInput
               {...controlProps}
               name="password"
               autoComplete="new-password"
-              placeholder="придумайте пароль"
+              placeholder={t('choosePasswordPlaceholder')}
               required
               onChange={(event) => setPasswordLength(event.currentTarget.value.length)}
             />
@@ -93,7 +101,7 @@ export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
       </FormField>
 
       <FormField
-        label="Повторите пароль"
+        label={t('repeatPassword')}
         invalid={validationError?.field === 'confirmPassword'}
         errorId={errorId}
       >
@@ -102,7 +110,7 @@ export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
             {...controlProps}
             name="confirmPassword"
             autoComplete="new-password"
-            placeholder="повторите пароль"
+            placeholder={t('repeatPasswordPlaceholder')}
             required
           />
         )}
@@ -112,7 +120,7 @@ export const SignUpForm = ({ defaultEmail, onEmailSent }: SignUpFormProps) => {
 
       <div className="border-t border-dashed border-stone-300 pt-5">
         <Button type="submit" pending={isPending} className="w-full">
-          {isPending ? 'Создаём профиль…' : 'Создать профиль'}
+          {isPending ? t('creatingProfile') : t('createProfile')}
         </Button>
       </div>
     </form>

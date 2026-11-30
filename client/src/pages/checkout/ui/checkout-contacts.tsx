@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/ui/button';
 import { FormAlert } from '@/shared/ui/form-alert';
@@ -18,18 +19,22 @@ interface CheckoutContactsProps {
   onConfirm: (contacts: CheckoutContactValues) => void;
 }
 
-export const PickupDetails = () => (
-  <dl className="grid grid-cols-2 gap-4 border-t border-dashed border-stone-300 pt-4 text-sm">
-    <div>
-      <dt className="text-stone-600">Получение</dt>
-      <dd className="font-bold">Самовывоз</dd>
-    </div>
-    <div>
-      <dt className="text-stone-600">Оплата</dt>
-      <dd className="font-bold">При получении</dd>
-    </div>
-  </dl>
-);
+export const PickupDetails = () => {
+  const { t } = useTranslation('checkout');
+
+  return (
+    <dl className="grid grid-cols-2 gap-4 border-t border-dashed border-stone-300 pt-4 text-sm">
+      <div>
+        <dt className="text-stone-600">{t('fulfillment')}</dt>
+        <dd className="font-bold">{t('pickup')}</dd>
+      </div>
+      <div>
+        <dt className="text-stone-600">{t('payment')}</dt>
+        <dd className="font-bold">{t('payOnPickup')}</dd>
+      </div>
+    </dl>
+  );
+};
 
 export const CheckoutContacts = ({
   userId,
@@ -39,6 +44,8 @@ export const CheckoutContacts = ({
   draft,
   onConfirm,
 }: CheckoutContactsProps) => {
+  const { t } = useTranslation(['checkout', 'common']);
+
   const titleId = useId();
   const { values, nameError, phoneError, commentError, touchField, confirm } = useContactFields(
     userId,
@@ -61,10 +68,10 @@ export const CheckoutContacts = ({
       }}
     >
       <h2 id={titleId} className="text-lg font-bold">
-        Контакты для заказа
+        {t('contacts')}
       </h2>
 
-      <FormField label="Имя" invalid={Boolean(nameError)} errorId={nameErrorId}>
+      <FormField label={t('common:name')} invalid={Boolean(nameError)} errorId={nameErrorId}>
         {(controlProps) => (
           <>
             <TextInput
@@ -82,7 +89,7 @@ export const CheckoutContacts = ({
         )}
       </FormField>
 
-      <FormField label="Телефон" invalid={Boolean(phoneError)} errorId={phoneErrorId}>
+      <FormField label={t('common:phone')} invalid={Boolean(phoneError)} errorId={phoneErrorId}>
         {(controlProps) => (
           <>
             <PhoneInput
@@ -102,7 +109,7 @@ export const CheckoutContacts = ({
       <FormField
         label={
           <>
-            Комментарий <span className="font-normal text-stone-600">(необязательно)</span>
+            {t('comment')} <span className="font-normal text-stone-600">{t('optional')}</span>
           </>
         }
         invalid={Boolean(commentError)}
@@ -127,7 +134,7 @@ export const CheckoutContacts = ({
 
       <PickupDetails />
       <Button type="submit" pending={isPending} disabled={needsRetry || isBlocked}>
-        {isPending ? 'Оформляем…' : 'Подтвердить заказ'}
+        {isPending ? t('submitting') : t('submit')}
       </Button>
     </form>
   );

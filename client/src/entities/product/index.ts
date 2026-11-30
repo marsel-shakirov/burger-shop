@@ -3,7 +3,6 @@ export {
   ALL_PRODUCTS_PARAMS,
   PRODUCT_SORT_BY,
   PRODUCT_SORT_ORDER,
-  PRODUCT_UNIT_LABEL,
 } from './config/product.constants';
 export { setProductDetailsParam } from './lib/product-details-link';
 export type { Product, ProductSortOrder } from './model/product.types';

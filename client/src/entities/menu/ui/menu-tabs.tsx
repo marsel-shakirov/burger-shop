@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import type { Menu } from '../model/menu.types';
 
 interface MenuTabsProps {
@@ -7,9 +9,11 @@ interface MenuTabsProps {
 }
 
 export const MenuTabs = ({ menus, selectedMenuSlug, onChange }: MenuTabsProps) => {
+  const { t } = useTranslation('menu');
+
   return (
     <fieldset className="min-w-0">
-      <legend className="sr-only">Раздел меню</legend>
+      <legend className="sr-only">{t('section')}</legend>
 
       <ul
         role="list"

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { routes } from '@/shared/config';
@@ -19,6 +20,8 @@ export const AuthCard = ({
   switchLinkTo,
   switchLinkLabel,
 }: AuthCardProps) => {
+  const { t } = useTranslation('menu');
+
   const homeSearch = useLastSearch(routes.home);
 
   return (
@@ -45,7 +48,7 @@ export const AuthCard = ({
           className="flex items-center gap-x-2 self-center rounded-md px-2 py-1 text-sm font-bold text-stone-500 focus-ring transition-colors duration-150 hover:text-stone-900"
         >
           <ArrowIcon className="size-3" />
-          Вернуться в меню
+          {t('back')}
         </Link>
       </div>
     </main>

@@ -1,4 +1,5 @@
 import { type ComponentPropsWithoutRef, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IMaskInput } from 'react-imask';
 
 import { cn, normalizeLocalPhone } from '@/shared/lib';
@@ -28,6 +29,8 @@ export const PhoneInput = ({
   'aria-invalid': invalid,
   ...props
 }: PhoneInputProps) => {
+  const { t } = useTranslation();
+
   const pasteErrorId = useId();
   const [invalidPaste, setInvalidPaste] = useState(false);
 
@@ -66,7 +69,7 @@ export const PhoneInput = ({
       />
       {invalidPaste && (
         <p id={pasteErrorId} role="alert" className="text-sm text-red-700">
-          Вставьте номер в формате +7 (900) 123-45-67
+          {t('phonePasteHint')}
         </p>
       )}
     </>

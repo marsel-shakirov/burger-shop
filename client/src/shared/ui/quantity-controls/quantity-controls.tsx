@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactElement, Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib';
 import { MinusIcon, PlusIcon } from '@/shared/ui/icon';
@@ -55,6 +56,8 @@ export const QuantityControls = ({
   label,
   ...props
 }: QuantityControlsProps) => {
+  const { t } = useTranslation('cart');
+
   const isMaxQuantity = quantity >= max;
   const buttonClassName = cn(base.button, styles[variant].button);
 
@@ -63,20 +66,24 @@ export const QuantityControls = ({
       {...props}
       className={cn(base.root, className)}
       role="group"
-      aria-label={`Изменение количества: ${itemName}`}
+      aria-label={t('changeQuantity', { name: itemName })}
     >
       <button
         type="button"
         onClick={onDecrease}
         className={buttonClassName}
-        aria-label={quantity <= min ? `Удалить: ${itemName}` : `Уменьшить количество: ${itemName}`}
+        aria-label={
+          quantity <= min
+            ? t('removeItem', { name: itemName })
+            : t('decreaseQuantity', { name: itemName })
+        }
       >
         <MinusIcon className="size-3" />
       </button>
 
       <output
         className={base.value}
-        aria-label={label === undefined ? 'Количество товара' : undefined}
+        aria-label={label === undefined ? t('itemQuantity') : undefined}
       >
         {label ?? quantity}
       </output>
@@ -89,8 +96,8 @@ export const QuantityControls = ({
         className={buttonClassName}
         aria-label={
           isMaxQuantity
-            ? `Увеличить количество: ${itemName}, максимум ${max} шт`
-            : `Увеличить количество: ${itemName}`
+            ? t('increaseQuantityWithLimit', { name: itemName, max })
+            : t('increaseQuantity', { name: itemName })
         }
       >
         <PlusIcon className="size-3" />

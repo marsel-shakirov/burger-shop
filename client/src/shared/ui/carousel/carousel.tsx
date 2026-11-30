@@ -1,4 +1,5 @@
 import type { Key, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib';
 
@@ -28,6 +29,8 @@ export const Carousel = <T,>({
   trackClassName,
   slideClassName,
 }: CarouselProps<T>) => {
+  const { t } = useTranslation('carousel');
+
   const {
     trackRef,
     hoverHandlers,
@@ -44,7 +47,7 @@ export const Carousel = <T,>({
 
   return (
     <section
-      aria-roledescription="carousel"
+      aria-roledescription={t('role')}
       aria-label={label}
       className={cn('flex flex-col gap-y-3', className)}
       {...focusHandlers}
@@ -61,8 +64,8 @@ export const Carousel = <T,>({
           <div
             key={getKey(item)}
             role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} из ${items.length}`}
+            aria-roledescription={t('slideRole')}
+            aria-label={t('slidePosition', { number: index + 1, total: items.length })}
             className={cn('shrink-0 snap-start snap-always', slideClassName)}
           >
             {renderItem(item, index)}
@@ -73,7 +76,7 @@ export const Carousel = <T,>({
       {hasControls && (
         <>
           <p aria-live={isAutoplayActive ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
-            Слайд {activeIndex + 1} из {items.length}
+            {t('liveSlidePosition', { number: activeIndex + 1, total: items.length })}
           </p>
 
           <CarouselControls

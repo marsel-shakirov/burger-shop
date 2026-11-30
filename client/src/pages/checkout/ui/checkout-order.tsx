@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import type { CartEntry } from '@/entities/cart';
 import { useProductsById } from '@/entities/product';
 import { useSessionUser } from '@/entities/session';
@@ -21,17 +23,17 @@ export const CheckoutOrder = ({
   confirmation,
   draft,
 }: CheckoutOrderProps) => {
+  const { t } = useTranslation('checkout');
+
   const user = useSessionUser();
   const products = useProductsById();
 
   if (products.isPending || (products.isError && products.isFetching)) {
-    return <p role="status">Загружаем состав заказа…</p>;
+    return <p role="status">{t('loadingOrderItems')}</p>;
   }
 
   if (products.isError) {
-    return (
-      <LoadError message="Не удалось загрузить товары" onRetry={() => void products.refetch()} />
-    );
+    return <LoadError message={t('loadItemsFailed')} onRetry={() => void products.refetch()} />;
   }
 
   const lines = items.flatMap(({ productId, quantity }): CheckoutLine[] => {
@@ -41,11 +43,11 @@ export const CheckoutOrder = ({
   });
 
   if (lines.length !== items.length) {
-    if (products.isFetching) return <p role="status">Обновляем состав заказа…</p>;
+    if (products.isFetching) return <p role="status">{t('refreshingOrderItems')}</p>;
 
     return (
       <LoadError
-        message="Некоторые товары не найдены в меню. Обновите состав заказа или вернитесь в корзину."
+        message={t('itemsUnavailable')}
         onRetry={() => {
           onRefreshCart();
           void products.refetch();

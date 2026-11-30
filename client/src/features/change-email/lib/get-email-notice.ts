@@ -8,22 +8,23 @@ interface EmailNoticeSource {
 export const getEmailNotice = ({ pendingEmail, status }: EmailNoticeSource): EmailNotice | null => {
   if (pendingEmail) {
     return {
-      message: `Письма отправлены на текущий адрес и ${pendingEmail}. Подтвердите смену по ссылкам из обоих писем`,
+      key: 'emailNotice.requested',
+      email: pendingEmail,
       tone: 'success',
     };
   }
 
   switch (status) {
     case 'changed':
-      return { message: 'Email изменён', tone: 'success' };
+      return { key: 'emailNotice.changed', tone: 'success' };
     case 'confirm_other':
       return {
-        message: 'Первая ссылка подтверждена. Осталось перейти по ссылке из второго письма',
+        key: 'emailNotice.confirmOther',
         tone: 'success',
       };
     case 'failed':
       return {
-        message: 'Не удалось подтвердить смену email. Запросите письмо ещё раз',
+        key: 'emailNotice.failed',
         tone: 'error',
       };
     default:

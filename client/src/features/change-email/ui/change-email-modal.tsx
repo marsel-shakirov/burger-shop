@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ModalForm } from '@/shared/ui/modal-form';
 
@@ -13,6 +14,8 @@ interface ChangeEmailModalProps {
 }
 
 export const ChangeEmailModal = ({ email, open, onClose, onRequested }: ChangeEmailModalProps) => {
+  const { t } = useTranslation('profile');
+
   const errorId = useId();
   const { formError, isPending, handleSubmit, handleInput } = useChangeEmailForm({
     currentEmail: email,
@@ -23,18 +26,16 @@ export const ChangeEmailModal = ({ email, open, onClose, onRequested }: ChangeEm
     <ModalForm
       open={open}
       onClose={onClose}
-      title="Смена email"
+      title={t('changeEmail')}
       errorId={errorId}
       errorMessage={formError?.message}
       isPending={isPending}
-      submitLabel="Отправить письмо"
-      pendingLabel="Отправляем…"
+      submitLabel={t('sendEmail')}
+      pendingLabel={t('sendingEmail')}
       onSubmit={handleSubmit}
       onInput={handleInput}
     >
-      <p className="text-sm text-stone-500">
-        Пришлём ссылки для подтверждения на текущий и новый адрес
-      </p>
+      <p className="text-sm text-stone-500">{t('changeEmailHint')}</p>
 
       <input type="email" autoComplete="username" value={email} readOnly hidden />
 

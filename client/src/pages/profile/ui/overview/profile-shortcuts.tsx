@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { useFavoritesCount } from '@/entities/favorite';
@@ -8,14 +10,19 @@ import { ArrowIcon, BagIcon, HeartIcon } from '@/shared/ui/icon';
 const rowClassName =
   'grid min-h-14 grid-cols-[2.25rem_minmax(0,1fr)_auto_0.5rem] items-center gap-x-2 px-1 py-2 md:min-h-16 md:gap-x-3';
 
-const getFavoritesLabel = ({ count, isPending, isError }: ReturnType<typeof useFavoritesCount>) => {
-  if (isPending) return 'Загружаем…';
-  if (isError) return 'Не удалось загрузить';
+const getFavoritesLabel = (
+  { count, isPending, isError }: ReturnType<typeof useFavoritesCount>,
+  t: TFunction,
+) => {
+  if (isPending) return t('loading');
+  if (isError) return t('loadFailed');
 
-  return count > 0 ? formatItemsCount(count) : 'Пока пусто';
+  return count > 0 ? formatItemsCount(count) : t('empty');
 };
 
 export const ProfileShortcuts = () => {
+  const { t } = useTranslation(['common', 'favorite', 'orders']);
+
   const favoritesCount = useFavoritesCount();
 
   return (
@@ -31,9 +38,11 @@ export const ProfileShortcuts = () => {
           <span className="grid size-9 place-items-center rounded-full bg-red-100 text-red-700">
             <HeartIcon className="size-4 group-hover:text-red-600" />
           </span>
-          <span className="text-sm font-bold wrap-anywhere md:text-base">Избранное</span>
+          <span className="text-sm font-bold wrap-anywhere md:text-base">
+            {t('favorite:title')}
+          </span>
           <span className="max-w-24 text-right text-xs text-stone-600 md:max-w-none md:text-sm">
-            {getFavoritesLabel(favoritesCount)}
+            {getFavoritesLabel(favoritesCount, t)}
           </span>
           <ArrowIcon className="size-2.5 rotate-180 text-stone-600" />
         </Link>
@@ -50,7 +59,9 @@ export const ProfileShortcuts = () => {
           <span className="grid size-9 place-items-center rounded-full bg-stone-200 text-stone-600">
             <BagIcon className="size-4 group-hover:text-stone-800" />
           </span>
-          <span className="text-sm font-bold wrap-anywhere md:text-base">Покупки</span>
+          <span className="text-sm font-bold wrap-anywhere md:text-base">
+            {t('orders:history')}
+          </span>
           <ArrowIcon className="col-start-4 size-2.5 rotate-180 text-stone-600" />
         </Link>
       </li>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { SignUpForm } from '@/features/sign-up';
 import { routes } from '@/shared/config';
@@ -8,6 +9,8 @@ import { AuthCard } from '@/widgets/auth-card';
 import { CheckEmail } from './check-email';
 
 export const RegisterPage = () => {
+  const { t } = useTranslation('auth');
+
   const [email, setEmail] = useState('');
   const [isEmailSent, setIsEmailSent] = useState(false);
 
@@ -18,18 +21,18 @@ export const RegisterPage = () => {
 
   return (
     <>
-      <PageMeta title="Регистрация" noindex />
+      <PageMeta title={t('signUp')} noindex />
 
       <AuthCard
-        switchPrompt="Уже есть профиль?"
+        switchPrompt={t('hasProfile')}
         switchLinkTo={routes.login}
-        switchLinkLabel="Войти"
+        switchLinkLabel={t('signInAction')}
       >
         {isEmailSent ? (
           <CheckEmail email={email} onChangeEmail={() => setIsEmailSent(false)} />
         ) : (
           <>
-            <h1 className="text-2xl sm:text-3xl">Новый профиль</h1>
+            <h1 className="text-2xl sm:text-3xl">{t('newProfile')}</h1>
             <SignUpForm defaultEmail={email} onEmailSent={handleEmailSent} />
           </>
         )}

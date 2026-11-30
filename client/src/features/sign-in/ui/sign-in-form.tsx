@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { type SubmitEvent, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { setSessionUser } from '@/entities/session';
 import { getFormString } from '@/shared/lib';
@@ -14,6 +15,8 @@ import { getSignInErrorMessage } from '../lib/get-sign-in-error-message';
 import { TestUserButtons } from './test-user-button';
 
 export const SignInForm = () => {
+  const { t } = useTranslation('auth');
+
   const errorId = useId();
   const { mutate, isPending, error, reset } = useMutation({
     mutationFn: signIn,
@@ -38,7 +41,7 @@ export const SignInForm = () => {
 
   return (
     <form onSubmit={handleSubmit} onInput={handleInput} className="flex flex-col gap-y-5">
-      <FormField label="Email" invalid={!!error} errorId={errorId}>
+      <FormField label={t('email')} invalid={!!error} errorId={errorId}>
         {(controlProps) => (
           <TextInput
             {...controlProps}
@@ -46,19 +49,19 @@ export const SignInForm = () => {
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="введите email"
+            placeholder={t('emailPlaceholder')}
             required
           />
         )}
       </FormField>
 
-      <FormField label="Пароль" invalid={!!error} errorId={errorId}>
+      <FormField label={t('password')} invalid={!!error} errorId={errorId}>
         {(controlProps) => (
           <PasswordInput
             {...controlProps}
             name="password"
             autoComplete="current-password"
-            placeholder="введите пароль"
+            placeholder={t('passwordPlaceholder')}
             required
           />
         )}
@@ -67,13 +70,13 @@ export const SignInForm = () => {
       {error && <FormAlert id={errorId}>{getSignInErrorMessage(error)}</FormAlert>}
 
       <div className="flex items-center gap-x-2">
-        <p className="font-bold">Тест users: </p>
+        <p className="font-bold">{t('testUsers')} </p>
         <TestUserButtons />
       </div>
 
       <div className="border-t border-dashed border-stone-300 pt-5">
         <Button type="submit" pending={isPending} className="w-full">
-          {isPending ? 'Входим…' : 'Войти'}
+          {isPending ? t('signingIn') : t('signInAction')}
         </Button>
       </div>
     </form>

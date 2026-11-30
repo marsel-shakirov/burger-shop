@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/lib';
 import { ArrowIcon, PauseIcon, PlayIcon } from '@/shared/ui/icon';
@@ -27,6 +28,8 @@ export const CarouselControls = ({
   onNext,
   hoverHandlers,
 }: CarouselControlsProps) => {
+  const { t } = useTranslation('carousel');
+
   return (
     <div className="flex items-center justify-between gap-x-4">
       <div className="flex items-center gap-x-2" {...hoverHandlers}>
@@ -34,7 +37,7 @@ export const CarouselControls = ({
           <button
             key={index}
             type="button"
-            aria-label={`Показать слайд ${index + 1}`}
+            aria-label={t('showSlide', { number: index + 1 })}
             aria-current={index === activeIndex}
             onClick={() => onSelect(index)}
             className="relative h-2 w-2 cursor-pointer rounded-full bg-stone-300 focus-ring transition-[width,background-color] duration-300 hover:bg-stone-400 aria-current:w-6 aria-current:bg-orange-600 pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
@@ -45,7 +48,7 @@ export const CarouselControls = ({
       <div className="flex items-center gap-x-2" {...hoverHandlers}>
         <button
           type="button"
-          aria-label={isPlaying ? 'Остановить автопрокрутку' : 'Включить автопрокрутку'}
+          aria-label={isPlaying ? t('pauseAutoplay') : t('startAutoplay')}
           onClick={onTogglePlaying}
           className={controlButtonClass}
         >
@@ -53,7 +56,7 @@ export const CarouselControls = ({
         </button>
         <button
           type="button"
-          aria-label="Предыдущий слайд"
+          aria-label={t('previousSlide')}
           onClick={onPrevious}
           className={cn(controlButtonClass, 'hidden sm:flex')}
         >
@@ -61,7 +64,7 @@ export const CarouselControls = ({
         </button>
         <button
           type="button"
-          aria-label="Следующий слайд"
+          aria-label={t('nextSlide')}
           onClick={onNext}
           className={cn(controlButtonClass, 'hidden sm:flex')}
         >

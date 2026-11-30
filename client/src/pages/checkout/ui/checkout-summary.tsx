@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Product } from '@/entities/product';
 import { formatPrice } from '@/shared/lib';
@@ -12,6 +13,8 @@ export interface CheckoutLine {
 }
 
 export const CheckoutSummary = ({ lines }: { lines: CheckoutLine[] }) => {
+  const { t } = useTranslation(['orders', 'common']);
+
   const titleId = useId();
 
   const totalPrice = lines.reduce((sum, { lineTotal }) => sum + lineTotal, 0);
@@ -21,7 +24,7 @@ export const CheckoutSummary = ({ lines }: { lines: CheckoutLine[] }) => {
       <Receipt.Root>
         <Receipt.Body className="pt-5 pb-7">
           <h2 id={titleId} className="text-lg font-bold">
-            Состав заказа
+            {t('items')}
           </h2>
           <ul role="list" className="flex flex-col gap-y-3 text-sm">
             {lines.map(({ product, quantity, lineTotal }) => (
@@ -45,7 +48,7 @@ export const CheckoutSummary = ({ lines }: { lines: CheckoutLine[] }) => {
             ))}
           </ul>
           <div className="flex items-baseline justify-between gap-x-4 border-t border-dashed border-stone-300 pt-4">
-            <span className="font-bold">Итого</span>
+            <span className="font-bold">{t('common:total')}</span>
             <data
               value={totalPrice}
               className="font-display text-2xl font-extrabold tabular-nums sm:text-3xl"

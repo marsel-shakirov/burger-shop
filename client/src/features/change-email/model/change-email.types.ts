@@ -14,7 +14,7 @@ export interface EmailFormError {
 
 export type EmailChangeStatus = (typeof EMAIL_CHANGE_STATUSES)[number];
 
-export interface EmailNotice {
-  message: string;
-  tone: 'success' | 'error';
-}
+export type EmailNotice =
+  | { key: 'emailNotice.requested'; email: string; tone: 'success' }
+  | { key: 'emailNotice.changed' | 'emailNotice.confirmOther'; tone: 'success' }
+  | { key: 'emailNotice.failed'; tone: 'error' };

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BrowserRouter, Route, Routes } from 'react-router';
 
 import { CartPage } from '@/pages/cart';
@@ -33,11 +34,15 @@ const ProfileEditPage = lazy(() =>
   import('@/pages/profile').then(({ ProfileEditPage }) => ({ default: ProfileEditPage })),
 );
 
-const pageFallback = (
-  <p className="p-5" role="status">
-    Загружаем страницу…
-  </p>
-);
+const PageFallback = () => {
+  const { t } = useTranslation();
+
+  return (
+    <p className="p-5" role="status">
+      {t('loadingPage')}
+    </p>
+  );
+};
 
 export const AppRouter = () => {
   return (
@@ -51,7 +56,7 @@ export const AppRouter = () => {
             <Route
               path={routes.checkout}
               element={
-                <Suspense fallback={pageFallback}>
+                <Suspense fallback={<PageFallback />}>
                   <CheckoutPage />
                 </Suspense>
               }
@@ -59,7 +64,7 @@ export const AppRouter = () => {
             <Route
               path={routes.profile}
               element={
-                <Suspense fallback={pageFallback}>
+                <Suspense fallback={<PageFallback />}>
                   <ProfilePage />
                 </Suspense>
               }
@@ -67,7 +72,7 @@ export const AppRouter = () => {
             <Route
               path={routes.edit}
               element={
-                <Suspense fallback={pageFallback}>
+                <Suspense fallback={<PageFallback />}>
                   <ProfileEditPage />
                 </Suspense>
               }
@@ -75,7 +80,7 @@ export const AppRouter = () => {
             <Route
               path={routes.orders}
               element={
-                <Suspense fallback={pageFallback}>
+                <Suspense fallback={<PageFallback />}>
                   <OrderHistoryPage />
                 </Suspense>
               }
@@ -83,7 +88,7 @@ export const AppRouter = () => {
             <Route
               path={routes.orderDetails}
               element={
-                <Suspense fallback={pageFallback}>
+                <Suspense fallback={<PageFallback />}>
                   <OrderDetailsPage />
                 </Suspense>
               }

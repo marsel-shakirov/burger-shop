@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 
 import { CartNavBadge } from '@/entities/cart';
@@ -35,13 +36,15 @@ const styles: Record<
 };
 
 export const MainNav = ({ variant, className }: MainNavProps) => {
+  const { t } = useTranslation(['common', 'menu', 'favorite', 'cart', 'profile']);
+
   const variantStyles = styles[variant];
   const searchByPath = useLastSearchStore(selectSearchByPath);
 
   return (
-    <nav aria-label="Основная навигация" className={cn(variantStyles.nav, className)}>
+    <nav aria-label={t('mainNavigation')} className={cn(variantStyles.nav, className)}>
       <ul role="list" className={variantStyles.list}>
-        {navItems.map(({ to, label, Icon }) => (
+        {navItems.map(({ to, labelKey, Icon }) => (
           <li key={to} className={variantStyles.item}>
             <NavLink
               to={{ pathname: to, search: searchByPath[to] }}
@@ -51,7 +54,7 @@ export const MainNav = ({ variant, className }: MainNavProps) => {
                 variantStyles.link,
               )}
             >
-              <span className={variantStyles.label}>{label}</span>
+              <span className={variantStyles.label}>{t(labelKey)}</span>
               <span className="relative order-first">
                 <Icon className="size-6 transition-colors duration-150 ease-out group-aria-[current=page]:text-orange-600" />
                 {to === routes.cart && (

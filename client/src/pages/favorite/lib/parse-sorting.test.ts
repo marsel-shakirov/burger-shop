@@ -6,7 +6,7 @@ import { parseSorting } from './parse-sorting';
 const parse = (query: string) => parseSorting(new URLSearchParams(query));
 
 describe('parseSorting', () => {
-  it.each(FAVORITE_SORT_OPTIONS)('принимает вариант «$label»', ({ sort, order }) => {
+  it.each(FAVORITE_SORT_OPTIONS)('принимает вариант «$labelKey»', ({ sort, order }) => {
     expect(parse(`sort=${sort}&order=${order}`)).toEqual({ sort, order });
   });
 

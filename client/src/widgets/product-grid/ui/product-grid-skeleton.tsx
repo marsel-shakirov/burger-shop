@@ -1,10 +1,14 @@
+import { useTranslation } from 'react-i18next';
+
 import { Skeleton } from '@/shared/ui/skeleton';
 
 const SKELETON_ITEMS_COUNT = 8;
 
 export const ProductGridSkeleton = () => {
+  const { t } = useTranslation('product');
+
   return (
-    <section className="py-4 sm:py-7" aria-busy="true" aria-label="Загрузка товаров">
+    <section className="py-4 sm:py-7" aria-busy="true" aria-label={t('loading')}>
       <Skeleton className="h-5 w-64 max-w-full sm:h-7" />
 
       <ul className="grid grid-cols-2 gap-2.5 pt-4 xs:grid-cols-3 md:pt-5 lg:grid-cols-4">

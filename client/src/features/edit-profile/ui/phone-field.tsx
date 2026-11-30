@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { normalizeLocalPhone } from '@/shared/lib';
 import { FormField } from '@/shared/ui/form-field';
@@ -11,13 +12,15 @@ interface PhoneFieldProps {
 }
 
 export const PhoneField = ({ phone, invalid, errorId }: PhoneFieldProps) => {
+  const { t } = useTranslation('profile');
+
   const hintId = useId();
   const localPhone = normalizeLocalPhone(phone ?? '');
   const legacyPhone = phone && !localPhone ? phone : null;
 
   return (
     <FormField
-      label="Номер для связи по заказам"
+      label={t('orderContactNumber')}
       invalid={invalid}
       errorId={errorId}
       hintId={legacyPhone ? hintId : undefined}
@@ -27,8 +30,7 @@ export const PhoneField = ({ phone, invalid, errorId }: PhoneFieldProps) => {
           <PhoneInput {...controlProps} name="phone" defaultValue={localPhone ?? ''} />
           {legacyPhone && (
             <p id={hintId} className="text-sm text-stone-600">
-              Сохранённый номер {legacyPhone}. Введите номер с +7 или сохраните пустое поле, чтобы
-              удалить старый номер.
+              {t('legacyPhone', { phone: legacyPhone })}
             </p>
           )}
         </>

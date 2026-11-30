@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { FormField } from '@/shared/ui/form-field';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { TextInput } from '@/shared/ui/text-input';
@@ -10,9 +12,11 @@ interface EmailFieldsProps {
 }
 
 export const EmailFields = ({ invalidField, errorId }: EmailFieldsProps) => {
+  const { t } = useTranslation('profile');
+
   return (
     <>
-      <FormField label="Новый email" invalid={invalidField === 'newEmail'} errorId={errorId}>
+      <FormField label={t('newEmail')} invalid={invalidField === 'newEmail'} errorId={errorId}>
         {(controlProps) => (
           <TextInput
             {...controlProps}
@@ -20,14 +24,14 @@ export const EmailFields = ({ invalidField, errorId }: EmailFieldsProps) => {
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="введите новый email"
+            placeholder={t('newEmailPlaceholder')}
             required
           />
         )}
       </FormField>
 
       <FormField
-        label="Текущий пароль"
+        label={t('currentPassword')}
         invalid={invalidField === 'currentPassword'}
         errorId={errorId}
       >
@@ -36,7 +40,7 @@ export const EmailFields = ({ invalidField, errorId }: EmailFieldsProps) => {
             {...controlProps}
             name="currentPassword"
             autoComplete="current-password"
-            placeholder="введите текущий пароль"
+            placeholder={t('currentPasswordPlaceholder')}
             required
           />
         )}

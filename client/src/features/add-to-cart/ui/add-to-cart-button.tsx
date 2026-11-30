@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import {
   MAX_ITEM_QUANTITY,
   MIN_ITEM_QUANTITY,
@@ -35,12 +37,16 @@ const controlsStyles: Record<
   details: { className: 'p-1.5', variant: 'solid-large' },
 };
 
-const CartLineTotal = ({ price, quantity }: CartLineTotalProps) => (
-  <span className="flex flex-col items-center gap-y-px">
-    <span className="font-display">{formatPrice(price * quantity)}</span>
-    <span className="text-[0.8125rem] font-medium">{`${quantity} шт в корзине`}</span>
-  </span>
-);
+const CartLineTotal = ({ price, quantity }: CartLineTotalProps) => {
+  const { t } = useTranslation('cart');
+
+  return (
+    <span className="flex flex-col items-center gap-y-px">
+      <span className="font-display">{formatPrice(price * quantity)}</span>
+      <span className="text-[0.8125rem] font-medium">{t('quantityInCart', { quantity })}</span>
+    </span>
+  );
+};
 
 export const AddToCartButton = ({ product, variant = 'card' }: AddToCartButtonProps) => {
   const { quantity } = useProductQuantity(product.id);

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Profile } from '@/entities/profile';
 import { ModalForm } from '@/shared/ui/modal-form';
@@ -7,11 +8,6 @@ import type { ProfileSection } from '../model/edit-profile.types';
 import { useEditProfileForm } from '../model/use-edit-profile-form';
 import { PersonalFields } from './personal-fields';
 import { PhoneField } from './phone-field';
-
-const titles: Record<ProfileSection, string> = {
-  personal: 'Личные данные',
-  phone: 'Телефон',
-};
 
 interface EditProfileModalProps {
   userId: string;
@@ -28,6 +24,8 @@ export const EditProfileModal = ({
   open,
   onClose,
 }: EditProfileModalProps) => {
+  const { t } = useTranslation(['common', 'profile']);
+
   const errorId = useId();
   const { formError, isPending, handleSubmit, handleInput } = useEditProfileForm({
     userId,
@@ -40,12 +38,12 @@ export const EditProfileModal = ({
     <ModalForm
       open={open}
       onClose={onClose}
-      title={titles[section]}
+      title={section === 'personal' ? t('profile:personalDetails') : t('phone')}
       errorId={errorId}
       errorMessage={formError?.message}
       isPending={isPending}
-      submitLabel="Сохранить"
-      pendingLabel="Сохраняем…"
+      submitLabel={t('save')}
+      pendingLabel={t('saving')}
       onSubmit={handleSubmit}
       onInput={handleInput}
     >

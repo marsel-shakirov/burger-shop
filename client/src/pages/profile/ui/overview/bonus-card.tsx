@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { formatBonusUnit, useBonus } from '@/entities/bonus';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -29,14 +30,16 @@ const BonusBalance = ({ balance }: BonusBalanceProps) => {
   );
 };
 
-const getStatusText = ({ isPending, isError }: { isPending: boolean; isError: boolean }) => {
-  if (isPending) return 'Загружаем…';
-  if (isError) return 'Не удалось загрузить';
+const getStatusKey = ({ isPending, isError }: { isPending: boolean; isError: boolean }) => {
+  if (isPending) return 'common:loading';
+  if (isError) return 'common:loadFailed';
 
-  return 'Пока нет начислений';
+  return 'noBonusTransactions';
 };
 
 export const BonusCard = () => {
+  const { t } = useTranslation(['profile', 'common']);
+
   const { bonus, isPending, isError } = useBonus();
   const titleId = useId();
   const transactions = bonus?.transactions.slice(0, BONUS_HISTORY_LIMIT) ?? [];
@@ -49,9 +52,9 @@ export const BonusCard = () => {
       <div className="flex min-h-19 items-center justify-between gap-3 px-4 py-3.5 md:px-5 md:py-4.5">
         <div className="shrink-0">
           <h2 id={titleId} className="font-display text-sm font-extrabold md:text-base">
-            Бонусы
+            {t('bonuses')}
           </h2>
-          <p className="mt-1 text-xs text-stone-600">1 бонус = 1 ₽</p>
+          <p className="mt-1 text-xs text-stone-600">{t('bonusRate')}</p>
         </div>
         {(bonus || isPending) && <BonusBalance balance={bonus?.balance} />}
       </div>
@@ -59,7 +62,7 @@ export const BonusCard = () => {
       <div className="border-t border-stone-200 px-4 py-3 md:px-5 md:py-4">
         {transactions.length > 0 ? (
           <>
-            <h3 className="text-xs font-bold text-stone-600">Последние начисления</h3>
+            <h3 className="text-xs font-bold text-stone-600">{t('recentBonuses')}</h3>
             <ul role="list" className="mt-1.5 divide-y divide-stone-200 text-sm">
               {transactions.map((transaction) => (
                 <li
@@ -75,7 +78,7 @@ export const BonusCard = () => {
             </ul>
           </>
         ) : (
-          <p className="text-sm text-stone-600">{getStatusText({ isPending, isError })}</p>
+          <p className="text-sm text-stone-600">{t(getStatusKey({ isPending, isError }))}</p>
         )}
       </div>
     </section>

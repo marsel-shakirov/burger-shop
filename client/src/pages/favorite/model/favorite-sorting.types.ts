@@ -10,5 +10,5 @@ export interface FavoriteSorting {
 }
 
 export interface SortOption extends FavoriteSorting {
-  label: string;
+  labelKey: string;
 }

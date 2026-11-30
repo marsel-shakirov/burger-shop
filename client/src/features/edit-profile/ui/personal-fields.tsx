@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import type { Profile } from '@/entities/profile';
 import { FormField } from '@/shared/ui/form-field';
 import { TextInput } from '@/shared/ui/text-input';
@@ -14,9 +16,11 @@ interface PersonalFieldsProps {
 }
 
 export const PersonalFields = ({ profile, invalidField, errorId }: PersonalFieldsProps) => {
+  const { t } = useTranslation(['common', 'profile']);
+
   return (
     <>
-      <FormField label="Имя" invalid={invalidField === 'name'} errorId={errorId}>
+      <FormField label={t('name')} invalid={invalidField === 'name'} errorId={errorId}>
         {(controlProps) => (
           <TextInput
             {...controlProps}
@@ -24,7 +28,7 @@ export const PersonalFields = ({ profile, invalidField, errorId }: PersonalField
             defaultValue={profile.name ?? ''}
             autoComplete="given-name"
             maxLength={NAME_MAX_LENGTH}
-            placeholder="введите имя"
+            placeholder={t('profile:namePlaceholder')}
           />
         )}
       </FormField>

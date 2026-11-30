@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 
 import { promosQueryOptions } from '@/entities/promo';
 import { useSessionStatus } from '@/entities/session';
@@ -13,6 +14,8 @@ interface PromoCarouselContentProps {
 }
 
 export const PromoCarouselContent = ({ className }: PromoCarouselContentProps) => {
+  const { t } = useTranslation('promo');
+
   const status = useSessionStatus();
   const { data } = useSuspenseQuery(promosQueryOptions());
 
@@ -23,7 +26,7 @@ export const PromoCarouselContent = ({ className }: PromoCarouselContentProps) =
 
   return (
     <Carousel
-      label="Акции и бонусы"
+      label={t('title')}
       className={className}
       items={promos}
       getKey={(promo) => promo.id}

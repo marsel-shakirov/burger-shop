@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { getImagePriorityProps } from '@/shared/lib';
 import { RatingStarIcon } from '@/shared/ui/icon';
 
-import { PRODUCT_UNIT_LABEL } from '../config/product.constants';
 import type { Product } from '../model/product.types';
 import { useProductDetailsLink } from '../model/use-product-details-link';
 
@@ -21,6 +21,8 @@ export const ProductCard = ({
   favoriteAction,
   cartAction,
 }: ProductCardProps) => {
+  const { t } = useTranslation('product');
+
   const detailsLink = useProductDetailsLink(product.id);
 
   return (
@@ -61,7 +63,7 @@ export const ProductCard = ({
 
       <div className="mt-2 flex flex-col gap-y-1.5">
         <span className="text-xs font-bold text-stone-600">
-          {`${product.amount} ${PRODUCT_UNIT_LABEL[product.unit]}`}
+          {t('amount', { amount: product.amount, unit: t(`units.${product.unit}`) })}
         </span>
         <div className="relative z-10">{cartAction}</div>
       </div>

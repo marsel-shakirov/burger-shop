@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { useSessionUser } from '@/entities/session';
 import { SignOutButton } from '@/features/sign-out';
 import { Container } from '@/shared/ui/container';
@@ -8,6 +10,8 @@ import { ProfileContent } from './profile-content';
 import { ProfileSkeleton } from './profile-skeleton';
 
 export const ProfilePage = () => {
+  const { t } = useTranslation('profile');
+
   const user = useSessionUser();
 
   if (!user) {
@@ -16,7 +20,7 @@ export const ProfilePage = () => {
 
   return (
     <main className="flex flex-1 bg-paper text-stone-900">
-      <PageMeta title="Профиль" noindex />
+      <PageMeta title={t('title')} noindex />
       <Container className="max-w-260 px-4 pt-7 pb-10 sm:px-8 md:pt-16 md:pb-20">
         <ProfileContentBoundary userId={user.id} fallback={<ProfileSkeleton />}>
           <ProfileContent userId={user.id} />

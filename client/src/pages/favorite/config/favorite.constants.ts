@@ -6,10 +6,10 @@ export const FAVORITE_SORT_BY = ['added', ...PRODUCT_SORT_BY] as const;
 
 export const DEFAULT_FAVORITE_SORTING: FavoriteSorting = { sort: 'added', order: 'desc' };
 
-export const FAVORITE_SORT_OPTIONS: SortOption[] = [
-  { sort: 'added', order: 'desc', label: 'Сначала недавно добавленные' },
-  { sort: 'popularity', order: 'desc', label: 'Сначала популярные' },
-  { sort: 'rating', order: 'desc', label: 'Сначала с высоким рейтингом' },
-  { sort: 'price', order: 'asc', label: 'Сначала дешёвые' },
-  { sort: 'price', order: 'desc', label: 'Сначала дорогие' },
-];
+export const FAVORITE_SORT_OPTIONS = [
+  { sort: 'added', order: 'desc', labelKey: 'recent' },
+  { sort: 'popularity', order: 'desc', labelKey: 'popular' },
+  { sort: 'rating', order: 'desc', labelKey: 'topRated' },
+  { sort: 'price', order: 'asc', labelKey: 'lowPrice' },
+  { sort: 'price', order: 'desc', labelKey: 'highPrice' },
+] as const satisfies readonly SortOption[];

@@ -1,6 +1,6 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { MONTHS_GENITIVE } from '@/entities/profile';
 import { getFieldErrorProps } from '@/shared/ui/form-field';
 import { ArrowIcon } from '@/shared/ui/icon';
 import { TextInput } from '@/shared/ui/text-input';
@@ -14,6 +14,8 @@ interface BirthDateFieldProps {
 }
 
 export const BirthDateField = ({ birthDate, invalid, errorId }: BirthDateFieldProps) => {
+  const { t } = useTranslation('profile');
+
   const dayId = useId();
   const monthId = useId();
   const yearId = useId();
@@ -22,11 +24,11 @@ export const BirthDateField = ({ birthDate, invalid, errorId }: BirthDateFieldPr
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 font-bold">Дата рождения</legend>
+      <legend className="mb-2 font-bold">{t('birthDate')}</legend>
 
       <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_5.5rem] gap-2">
         <label htmlFor={dayId} className="sr-only">
-          День
+          {t('day')}
         </label>
         <TextInput
           id={dayId}
@@ -35,13 +37,13 @@ export const BirthDateField = ({ birthDate, invalid, errorId }: BirthDateFieldPr
           inputMode="numeric"
           autoComplete="bday-day"
           maxLength={2}
-          placeholder="день"
+          placeholder={t('dayPlaceholder')}
           {...errorProps}
           className="tabular-nums"
         />
 
         <label htmlFor={monthId} className="sr-only">
-          Месяц
+          {t('month')}
         </label>
         <div className="relative">
           <select
@@ -52,8 +54,8 @@ export const BirthDateField = ({ birthDate, invalid, errorId }: BirthDateFieldPr
             {...errorProps}
             className="h-12 w-full cursor-pointer appearance-none rounded-md border border-stone-400 bg-white pr-9 pl-4 text-base text-stone-900 focus-ring transition-colors duration-150 hover:border-stone-600 has-[option[value='']:checked]:text-stone-400 aria-invalid:border-red-600 [&>option]:text-stone-900"
           >
-            <option value="">месяц</option>
-            {MONTHS_GENITIVE.map((monthName, index) => (
+            <option value="">{t('monthPlaceholder')}</option>
+            {t('months', { returnObjects: true }).map((monthName, index) => (
               <option key={monthName} value={index + 1}>
                 {monthName}
               </option>
@@ -63,7 +65,7 @@ export const BirthDateField = ({ birthDate, invalid, errorId }: BirthDateFieldPr
         </div>
 
         <label htmlFor={yearId} className="sr-only">
-          Год
+          {t('year')}
         </label>
         <TextInput
           id={yearId}
@@ -72,7 +74,7 @@ export const BirthDateField = ({ birthDate, invalid, errorId }: BirthDateFieldPr
           inputMode="numeric"
           autoComplete="bday-year"
           maxLength={4}
-          placeholder="год"
+          placeholder={t('yearPlaceholder')}
           {...errorProps}
           className="tabular-nums"
         />

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Category } from '../model/menu.types';
 
@@ -29,6 +30,8 @@ export const CategoryFilter = ({
   categories,
   onChange,
 }: CategoryFilterProps) => {
+  const { t } = useTranslation('menu');
+
   const listRef = useRef<HTMLUListElement>(null);
   const isMountedRef = useRef(false);
 
@@ -48,7 +51,7 @@ export const CategoryFilter = ({
 
   return (
     <fieldset className="min-w-0">
-      <legend className="sr-only">Раздел категории</legend>
+      <legend className="sr-only">{t('categorySection')}</legend>
 
       <ul
         ref={listRef}

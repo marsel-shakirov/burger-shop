@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { useFavoriteActions, useIsFavorite } from '@/entities/favorite';
 import type { Product } from '@/entities/product';
 import { cn } from '@/shared/lib';
@@ -38,6 +40,8 @@ export const ToggleFavoriteButton = ({
   product,
   className,
 }: ToggleFavoriteButtonProps) => {
+  const { t } = useTranslation('favorite');
+
   const { isFavorite } = useIsFavorite(product.id);
   const { toggleFavorite } = useFavoriteActions();
 
@@ -48,7 +52,7 @@ export const ToggleFavoriteButton = ({
       onClick={() => toggleFavorite(product.id)}
       type="button"
       className={cn(base.button, s.button, className)}
-      aria-label={`В избранное: ${product.name}`}
+      aria-label={t('addProduct', { name: product.name })}
       aria-pressed={isFavorite}
     >
       <HeartIcon className={cn(base.icon, s.icon)} />

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ModalForm } from '@/shared/ui/modal-form';
 
@@ -18,6 +19,8 @@ export const ChangePasswordModal = ({
   onClose,
   onChanged,
 }: ChangePasswordModalProps) => {
+  const { t } = useTranslation(['profile', 'common']);
+
   const errorId = useId();
   const { formError, isPending, handleSubmit, handleInput } = useChangePasswordForm({ onChanged });
 
@@ -25,12 +28,12 @@ export const ChangePasswordModal = ({
     <ModalForm
       open={open}
       onClose={onClose}
-      title="Смена пароля"
+      title={t('changePasswordTitle')}
       errorId={errorId}
       errorMessage={formError?.message}
       isPending={isPending}
-      submitLabel="Сменить пароль"
-      pendingLabel="Сохраняем…"
+      submitLabel={t('changePassword')}
+      pendingLabel={t('common:saving')}
       onSubmit={handleSubmit}
       onInput={handleInput}
     >

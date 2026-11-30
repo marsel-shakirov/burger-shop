@@ -1,4 +1,5 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { CloseIcon } from '@/shared/ui/icon';
 
@@ -10,6 +11,8 @@ export interface ModalProps {
 }
 
 export const Modal = ({ open, onClose, labelledBy, children }: ModalProps) => {
+  const { t } = useTranslation();
+
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +50,7 @@ export const Modal = ({ open, onClose, labelledBy, children }: ModalProps) => {
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            aria-label="Закрыть"
+            aria-label={t('close')}
             className="absolute top-3 right-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-stone-100 text-stone-700 focus-ring transition-colors duration-150 hover:bg-stone-200 sm:top-4 sm:right-4"
           >
             <CloseIcon className="size-3.5 sm:size-4" />

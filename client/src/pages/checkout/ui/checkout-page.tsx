@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { useCartItems, useGuestCartMerge } from '@/entities/cart';
@@ -14,14 +15,18 @@ import type { CheckoutDraft } from '../model/use-contact-fields';
 import { CheckoutIssue, CheckoutResult } from './checkout-feedback';
 import { CheckoutOrder } from './checkout-order';
 
-const CheckoutEmptyCart = () => (
-  <>
-    <p className="text-stone-600">В корзине пока пусто</p>
-    <Link className={buttonClass} to={routes.home}>
-      Открыть меню
-    </Link>
-  </>
-);
+const CheckoutEmptyCart = () => {
+  const { t } = useTranslation(['checkout', 'menu']);
+
+  return (
+    <>
+      <p className="text-stone-600">{t('emptyCart')}</p>
+      <Link className={buttonClass} to={routes.home}>
+        {t('menu:open')}
+      </Link>
+    </>
+  );
+};
 
 const CheckoutCart = ({
   confirmation,
@@ -30,12 +35,14 @@ const CheckoutCart = ({
   confirmation: OrderConfirmation;
   draft: CheckoutDraft;
 }) => {
+  const { t } = useTranslation('cart');
+
   const cart = useCartItems();
 
-  if (cart.isPending) return <p role="status">Загружаем корзину…</p>;
+  if (cart.isPending) return <p role="status">{t('loading')}</p>;
 
   if (cart.isError) {
-    return <LoadError message="Не удалось загрузить корзину" onRetry={cart.refetch} />;
+    return <LoadError message={t('loadFailed')} onRetry={cart.refetch} />;
   }
 
   if (cart.items.length === 0) return <CheckoutEmptyCart />;
@@ -49,13 +56,15 @@ const CheckoutCart = ({
         draft={draft}
       />
       <Link className={buttonClass} to={routes.cart}>
-        Вернуться в корзину
+        {t('back')}
       </Link>
     </>
   );
 };
 
 const CheckoutSession = ({ userId }: { userId: string }) => {
+  const { t } = useTranslation('checkout');
+
   const merge = useGuestCartMerge();
   const submission = useCheckoutSubmission(userId);
   const [draftValues, setDraftValues] = useState<CheckoutDraft['values']>({});
@@ -66,9 +75,9 @@ const CheckoutSession = ({ userId }: { userId: string }) => {
 
   return (
     <main className="flex flex-1">
-      <PageMeta title="Оформление заказа" noindex />
+      <PageMeta title={t('title')} noindex />
       <Container className="flex flex-col items-start gap-5 pt-4 pb-8 sm:pt-7">
-        <h1 className="text-2xl font-bold sm:text-4xl">Оформление заказа</h1>
+        <h1 className="text-2xl font-bold sm:text-4xl">{t('title')}</h1>
         <CheckoutIssue submission={submission} />
         {submission.order ? (
           <CheckoutResult
@@ -80,12 +89,9 @@ const CheckoutSession = ({ userId }: { userId: string }) => {
           <CheckoutEmptyCart />
         ) : submission.refreshStatus === 'pending' ||
           submission.refreshStatus === 'failed' ? null : merge.isFetching || merge.isPending ? (
-          <p role="status">Подготавливаем корзину…</p>
+          <p role="status">{t('preparingCart')}</p>
         ) : merge.isError ? (
-          <LoadError
-            message="Не удалось перенести гостевую корзину"
-            onRetry={() => void merge.refetch()}
-          />
+          <LoadError message={t('mergeFailed')} onRetry={() => void merge.refetch()} />
         ) : (
           <CheckoutCart confirmation={submission.confirmation} draft={draft} />
         )}

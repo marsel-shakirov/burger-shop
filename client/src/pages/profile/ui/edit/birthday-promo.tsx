@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { formatBirthDay } from '@/entities/profile';
 import { cn } from '@/shared/lib';
 import { ArrowIcon, BurgerIcon } from '@/shared/ui/icon';
@@ -11,21 +13,23 @@ interface BirthdayPromoProps {
 }
 
 export const BirthdayPromo = ({ birthDate, onAddBirthDate }: BirthdayPromoProps) => {
+  const { t } = useTranslation('profile');
+
   const content = (
     <>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-paper">
         <BurgerIcon className="size-7.5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-y-0.5">
-        <span className="font-extrabold">Бургер в подарок</span>
+        <span className="font-extrabold">{t('birthdayGift')}</span>
         <span className="text-sm leading-snug text-stone-700">
           {birthDate
-            ? `Пришлём промокод ${formatBirthDay(birthDate)}. Он действует неделю.`
-            : 'Промокод придёт в день рождения.'}
+            ? t('birthdayPromoScheduled', { date: formatBirthDay(birthDate) })
+            : t('birthdayPromo')}
         </span>
         {!birthDate && (
           <span className="mt-1 text-sm font-bold underline underline-offset-4">
-            Указать дату рождения
+            {t('setBirthDate')}
           </span>
         )}
       </span>

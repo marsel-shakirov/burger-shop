@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { RatingStarIcon } from '@/shared/ui/icon';
 
-import { PRODUCT_UNIT_LABEL } from '../config/product.constants';
 import type { Product } from '../model/product.types';
 
 export interface ProductDetailsProps {
@@ -18,6 +18,8 @@ export const ProductDetails = ({
   favoriteAction,
   cartAction,
 }: ProductDetailsProps) => {
+  const { t } = useTranslation('product');
+
   return (
     <article className="flex flex-col">
       <div className="relative h-37.5 sm:h-43">
@@ -35,11 +37,11 @@ export const ProductDetails = ({
       <div className="flex items-center gap-x-4 text-sm font-bold sm:text-[0.9375rem]">
         <span className="flex items-center gap-x-1 text-stone-600">
           <RatingStarIcon className="size-3.5 text-yellow-400" />
-          <span className="sr-only">Рейтинг</span>
+          <span className="sr-only">{t('rating')}</span>
           {product.rating}
         </span>
         <span className="text-stone-500">
-          {`${product.amount} ${PRODUCT_UNIT_LABEL[product.unit]}`}
+          {t('amount', { amount: product.amount, unit: t(`units.${product.unit}`) })}
         </span>
       </div>
 
