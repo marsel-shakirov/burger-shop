@@ -34,6 +34,10 @@ const ProfileEditPage = lazy(() =>
   import('@/pages/profile').then(({ ProfileEditPage }) => ({ default: ProfileEditPage })),
 );
 
+const ProfileSettingsPage = lazy(() =>
+  import('@/pages/profile').then(({ ProfileSettingsPage }) => ({ default: ProfileSettingsPage })),
+);
+
 const PageFallback = () => {
   const { t } = useTranslation();
 
@@ -74,6 +78,14 @@ export const AppRouter = () => {
               element={
                 <Suspense fallback={<PageFallback />}>
                   <ProfileEditPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path={routes.profileSettings}
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <ProfileSettingsPage />
                 </Suspense>
               }
             />

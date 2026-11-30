@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Skeleton } from '@/shared/ui/skeleton';
 
-const SHORTCUTS_COUNT = 2;
+const SHORTCUTS_COUNT = 3;
 
 export const ProfileSkeleton = () => {
   const { t } = useTranslation('profile');

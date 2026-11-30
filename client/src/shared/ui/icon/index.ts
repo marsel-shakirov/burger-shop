@@ -14,3 +14,4 @@ export { PlayIcon } from './icons/play-icon';
 export { PlusIcon } from './icons/plus-icon';
 export { ProfileIcon } from './icons/profile-icon';
 export { RatingStarIcon } from './icons/rating-star-icon';
+export { SettingsIcon } from './icons/settings-icon';

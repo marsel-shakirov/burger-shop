@@ -1,4 +1,11 @@
 export const profile = {
+  settings: 'Настройки',
+  interfaceLanguage: 'Язык интерфейса',
+  settingsDescription: 'Здесь можно управлять настройками профиля и магазина.',
+  preferences: 'Общие',
+  interfaceLanguageDescription: 'Используется во всех разделах магазина.',
+  languageRussian: 'Русский',
+  languageEnglish: 'English',
   bonusUnit_one: 'бонус',
   bonusUnit_few: 'бонуса',
   bonusUnit_many: 'бонусов',

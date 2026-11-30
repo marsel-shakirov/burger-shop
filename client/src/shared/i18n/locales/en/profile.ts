@@ -1,4 +1,11 @@
 export const profile = {
+  settings: 'Settings',
+  interfaceLanguage: 'Interface language',
+  settingsDescription: 'Manage your profile and shop preferences here.',
+  preferences: 'General',
+  interfaceLanguageDescription: 'Used throughout the shop.',
+  languageRussian: 'Русский',
+  languageEnglish: 'English',
   bonusUnit_one: 'point',
   bonusUnit_other: 'points',
   title: 'Profile',

@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import i18next from 'i18next';
+import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Profile } from '@/entities/profile';
@@ -6,6 +8,7 @@ import { setSessionUser } from '@/entities/session';
 import { routes } from '@/shared/config';
 import { type ApiHandlers, createWrapper, json, pending, stubApi } from '@/shared/testing';
 
+import { ProfileSettingsPage } from '../settings/profile-settings-page';
 import { ProfilePage } from './profile-page';
 
 const user = { id: 'user-1', email: 'user@example.com' };
@@ -81,6 +84,36 @@ describe('ProfilePage', () => {
 
     const link = await screen.findByRole('link', { name: 'Покупки' });
     expect(link.getAttribute('href')).toBe(routes.orders);
+  });
+
+  it('переключает и сохраняет язык из настроек профиля', async () => {
+    stubApi(api);
+    render(
+      <Routes>
+        <Route path={routes.profile} element={<ProfilePage />} />
+        <Route path={routes.profileSettings} element={<ProfileSettingsPage />} />
+      </Routes>,
+      { wrapper: createWrapper({ initialEntries: [routes.profile] }) },
+    );
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Настройки' }));
+    expect(screen.getByRole('radio', { name: 'Русский' })).toHaveProperty('checked', true);
+
+    try {
+      fireEvent.click(screen.getByRole('radio', { name: 'English' }));
+
+      expect(await screen.findByRole('heading', { name: 'Settings', level: 1 })).toBeDefined();
+      expect(screen.getByRole('radio', { name: 'English' })).toHaveProperty('checked', true);
+      expect(document.documentElement.lang).toBe('en');
+      expect(localStorage.getItem('burger-shop-language')).toBe('en');
+
+      fireEvent.click(screen.getByRole('link', { name: 'Back to profile' }));
+      expect(await screen.findByRole('link', { name: 'Purchases' })).toBeDefined();
+    } finally {
+      await act(async () => {
+        await i18next.changeLanguage('ru');
+      });
+    }
   });
 
   it('показывает бонусы: начисления и баланс', async () => {

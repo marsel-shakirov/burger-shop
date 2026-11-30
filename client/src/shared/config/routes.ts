@@ -6,6 +6,7 @@ export const routes = {
   checkout: '/checkout',
   favorites: '/favorites',
   profile: '/profile',
+  profileSettings: '/profile/settings',
   login: '/profile/login',
   register: '/profile/register',
   edit: '/profile/edit',
