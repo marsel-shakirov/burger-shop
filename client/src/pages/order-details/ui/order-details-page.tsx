@@ -6,6 +6,7 @@ import { formatOrderDate, type OrderDetails, orderDetailsQueryOptions } from '@/
 import { useSessionUser } from '@/entities/session';
 import { isApiError } from '@/shared/api';
 import { routes } from '@/shared/config';
+import { useLanguage } from '@/shared/i18n';
 import { formatPrice } from '@/shared/lib';
 import { Button } from '@/shared/ui/button';
 import { Container } from '@/shared/ui/container';
@@ -71,8 +72,9 @@ const OrderReceipt = ({ order }: { order: OrderDetails }) => {
 
 const OrderDetailsContent = ({ userId, orderId }: { userId: string; orderId: string }) => {
   const { t } = useTranslation(['orders', 'common']);
+  const locale = useLanguage();
 
-  const query = useQuery(orderDetailsQueryOptions(userId, orderId));
+  const query = useQuery(orderDetailsQueryOptions(userId, orderId, locale));
 
   if (query.isPending) {
     return (

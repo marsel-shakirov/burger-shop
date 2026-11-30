@@ -52,8 +52,9 @@ const USER_QUERY_OPTIONS = [
 
 const getUserQueryKeys = (userId: string) => [
   ...USER_QUERY_OPTIONS.map((options) => options(userId).queryKey),
-  orderDetailsQueryOptions(userId, 'order-1').queryKey,
-  orderDetailsQueryOptions(userId, 'order-2').queryKey,
+  orderDetailsQueryOptions(userId, 'order-1', 'ru').queryKey,
+  orderDetailsQueryOptions(userId, 'order-1', 'en').queryKey,
+  orderDetailsQueryOptions(userId, 'order-2', 'ru').queryKey,
 ];
 
 const PRODUCTS_QUERY_KEY = ['products'];

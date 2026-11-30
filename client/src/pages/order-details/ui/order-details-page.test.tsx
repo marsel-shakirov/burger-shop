@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import i18next from 'i18next';
 import { Link, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -130,4 +131,37 @@ describe('OrderDetailsPage', () => {
     act(() => setSessionUser(null));
     expect(screen.queryByRole('main')).toBeNull();
   });
+});
+
+it('показывает сохранённые названия на текущем языке и русское название без перевода', async () => {
+  const englishOrder = {
+    ...order,
+    items: order.items.map((item) =>
+      item.lineNumber === 1 ? { ...item, productName: 'Burger from the old menu' } : item,
+    ),
+  };
+  stubApi({
+    [orderRequest]: (url) =>
+      Response.json(url.searchParams.get('locale') === 'en' ? englishOrder : order),
+  });
+
+  renderPage();
+  expect(await screen.findByText('Бургер из старого меню')).toBeDefined();
+
+  try {
+    await act(async () => {
+      await i18next.changeLanguage('en');
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Order #42' })).toBeDefined();
+    expect(screen.getByText('Burger from the old menu')).toBeDefined();
+    expect(screen.getByText('Картофель')).toBeDefined();
+    expect(screen.queryByText('Бургер из старого меню')).toBeNull();
+  } finally {
+    await act(async () => {
+      await i18next.changeLanguage('ru');
+    });
+  }
+
+  expect(await screen.findByText('Бургер из старого меню')).toBeDefined();
 });
