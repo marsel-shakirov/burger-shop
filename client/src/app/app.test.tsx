@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import i18next from 'i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { setSessionUser } from '@/entities/session';
 import { routes } from '@/shared/config';
 import { type ApiHandlers, json, stubApi } from '@/shared/testing';
 
@@ -13,14 +15,20 @@ const guestApi: ApiHandlers = {
   'GET /api/products': json([]),
 };
 
+const emptyProfile = { name: null, phone: null, birthDate: null, gender: null, locale: null };
+
 const renderAt = (path: string) => {
   window.history.replaceState(null, '', path);
 
   return render(<App />);
 };
 
-afterEach(() => {
+afterEach(async () => {
+  setSessionUser(null);
   vi.unstubAllGlobals();
+  await act(async () => {
+    await i18next.changeLanguage('ru');
+  });
 });
 
 describe('App', () => {
@@ -60,11 +68,11 @@ describe('App', () => {
     );
   });
 
-  it('после входа открывает профиль и загружает данные пользователя', async () => {
+  it('после входа открывает профиль на сохранённом языке пользователя', async () => {
     stubApi({
       ...guestApi,
       'POST /api/auth/sign-in': json({ user }),
-      'GET /api/profile': json({ name: 'Анна', phone: null, birthDate: null, gender: null }),
+      'GET /api/profile': json({ ...emptyProfile, name: 'Анна', locale: 'en' }),
       'GET /api/favorites': json({ productIds: [] }),
       'GET /api/cart': json({ items: [] }),
       'GET /api/bonus': json({ balance: 0, transactions: [] }),
@@ -76,6 +84,50 @@ describe('App', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'Войти' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Анна' })).toBeDefined();
+    expect(await screen.findByRole('link', { name: 'Edit personal details' })).toBeDefined();
     expect(window.location.pathname).toBe(routes.profile);
+  });
+});
+
+describe('App: выбор языка', () => {
+  it('применяет язык аккаунта при открытии любой страницы', async () => {
+    stubApi({
+      ...guestApi,
+      'GET /api/auth/session': json({ user: { ...user, id: 'saved-language' } }),
+      'GET /api/profile': json({ ...emptyProfile, locale: 'en' }),
+      'GET /api/favorites': json({ productIds: [] }),
+      'GET /api/cart': json({ items: [] }),
+    });
+    renderAt(routes.cart);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cart' })).toBeDefined();
+    expect(document.documentElement.lang).toBe('en');
+    expect(localStorage.getItem('burger-shop-language')).toBe('en');
+  });
+
+  it.each([
+    ['гостя', null],
+    ['аккаунта без настройки', { ...user, id: 'no-saved-language' }],
+  ] as const)('сохраняет язык устройства для %s', async (_scenario, sessionUser) => {
+    await act(async () => {
+      await i18next.changeLanguage('en');
+    });
+    const loadProfile = vi.fn(json(emptyProfile));
+    stubApi({
+      ...guestApi,
+      'GET /api/auth/session': json({ user: sessionUser }),
+      'GET /api/profile': loadProfile,
+      'GET /api/favorites': json({ productIds: [] }),
+      'GET /api/cart': json({ items: [] }),
+    });
+    renderAt(routes.cart);
+
+    expect(
+      await screen.findByRole('heading', { name: 'You haven’t picked anything yet' }),
+    ).toBeDefined();
+    if (sessionUser) await waitFor(() => expect(loadProfile).toHaveBeenCalled());
+    else expect(loadProfile).not.toHaveBeenCalled();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cart' })).toBeDefined();
+    expect(document.documentElement.lang).toBe('en');
   });
 });

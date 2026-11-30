@@ -15,6 +15,7 @@ const profile: Profile = {
   phone: '+79990000000',
   birthDate: '1990-05-07',
   gender: 'female',
+  locale: null,
 };
 
 const api: ApiHandlers = { 'GET /api/profile': json(profile) };

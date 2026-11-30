@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18next from 'i18next';
 import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,7 @@ import { ProfilePage } from './profile-page';
 
 const user = { id: 'user-1', email: 'user@example.com' };
 
-const profile: Profile = { name: 'Анна', phone: null, birthDate: null, gender: null };
+const profile: Profile = { name: 'Анна', phone: null, birthDate: null, gender: null, locale: null };
 
 const bonus = {
   balance: 150,
@@ -87,7 +87,11 @@ describe('ProfilePage', () => {
   });
 
   it('переключает и сохраняет язык из настроек профиля', async () => {
-    stubApi(api);
+    let resolveSave!: (response: Response) => void;
+    const save = vi.fn<ApiHandlers[string]>(
+      () => new Promise((resolve) => (resolveSave = resolve)),
+    );
+    stubApi({ ...api, 'PATCH /api/profile': save });
     render(
       <Routes>
         <Route path={routes.profile} element={<ProfilePage />} />
@@ -101,6 +105,11 @@ describe('ProfilePage', () => {
 
     try {
       fireEvent.click(screen.getByRole('radio', { name: 'English' }));
+      await waitFor(() => expect(save).toHaveBeenCalledOnce());
+      expect(save.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ locale: 'en' }));
+      expect(screen.getByRole('radio', { name: 'Русский' })).toHaveProperty('checked', true);
+      expect(document.documentElement.lang).toBe('ru');
+      act(() => resolveSave(Response.json({ ...profile, locale: 'en' })));
 
       expect(await screen.findByRole('heading', { name: 'Settings', level: 1 })).toBeDefined();
       expect(screen.getByRole('radio', { name: 'English' })).toHaveProperty('checked', true);
@@ -159,5 +168,64 @@ describe('ProfilePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Загрузить снова' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Анна' })).toBeDefined();
+  });
+});
+
+describe('ProfileSettingsPage', () => {
+  const renderSettings = () =>
+    render(<ProfileSettingsPage />, {
+      wrapper: createWrapper({ initialEntries: [routes.profileSettings] }),
+    });
+
+  it('при ошибке сохранения оставляет прежний язык и показывает сообщение', async () => {
+    stubApi({ ...api, 'PATCH /api/profile': json(null, 500) });
+    renderSettings();
+
+    const english = screen.getByRole('radio', { name: 'English' });
+    await waitFor(() => expect(english.matches(':disabled')).toBe(false));
+    fireEvent.click(english);
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Не удалось сохранить язык. Попробуйте ещё раз.',
+    );
+    expect(screen.getByRole('radio', { name: 'Русский' })).toHaveProperty('checked', true);
+    expect(document.documentElement.lang).toBe('ru');
+  });
+
+  it('позволяет записать в аккаунт язык, уже выбранный на устройстве', async () => {
+    const save = vi.fn(json({ ...profile, locale: 'ru' }));
+    stubApi({ ...api, 'PATCH /api/profile': save });
+    renderSettings();
+
+    const russian = screen.getByRole('radio', { name: 'Русский' });
+    await waitFor(() => expect(russian.matches(':disabled')).toBe(false));
+    expect(russian).toHaveProperty('checked', true);
+    fireEvent.click(russian);
+
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(save.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ locale: 'ru' }));
+  });
+
+  it('игнорирует ответ на сохранение для предыдущего аккаунта', async () => {
+    let resolveSave!: (response: Response) => void;
+    const response = new Promise<Response>((resolve) => (resolveSave = resolve));
+    const save = vi.fn(() => response);
+    stubApi({ ...api, 'PATCH /api/profile': save });
+    renderSettings();
+
+    const english = screen.getByRole('radio', { name: 'English' });
+    await waitFor(() => expect(english.matches(':disabled')).toBe(false));
+    fireEvent.click(english);
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+
+    act(() => setSessionUser({ id: 'other-user', email: 'other@example.com' }));
+    await act(async () => {
+      resolveSave(Response.json({ ...profile, locale: 'en' }));
+      await response;
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Настройки' })).toBeDefined();
+    expect(screen.getByRole('radio', { name: 'Русский' })).toHaveProperty('checked', true);
+    expect(document.documentElement.lang).toBe('ru');
   });
 });

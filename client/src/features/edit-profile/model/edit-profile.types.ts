@@ -3,8 +3,8 @@ import type { FormError } from '@/shared/i18n';
 
 export type ProfileSection = 'personal' | 'phone';
 
-export type ProfileFormField = keyof Profile;
+export type ProfileFormField = Exclude<keyof Profile, 'locale'>;
 
-export type ProfileUpdate = Partial<Profile>;
+export type ProfileUpdate = Partial<Pick<Profile, ProfileFormField>>;
 
 export type ProfileFormError = FormError<ProfileFormField>;

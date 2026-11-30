@@ -7,6 +7,7 @@ import { Container } from '@/shared/ui/container';
 import { ArrowIcon } from '@/shared/ui/icon';
 import { PageMeta } from '@/shared/ui/page-meta';
 
+import { useProfileLanguageSettings } from '../../model/use-profile-language-settings';
 import englishFlag from './assets/flag-gb.svg?url';
 import russianFlag from './assets/flag-ru.svg?url';
 
@@ -16,12 +17,12 @@ const languageOptions = [
 ] as const;
 
 export const ProfileSettingsPage = () => {
-  const { t, i18n } = useTranslation(['profile', 'common']);
+  const { t } = useTranslation(['profile', 'common']);
   const user = useSessionUser();
+  const { activeLanguage, saveLanguage, isSaving, isDisabled, hasSaveError } =
+    useProfileLanguageSettings(user?.id);
 
   if (!user) return null;
-
-  const activeLanguage = i18n.resolvedLanguage ?? 'ru';
 
   return (
     <main className="flex flex-1 bg-paper text-stone-900">
@@ -44,7 +45,7 @@ export const ProfileSettingsPage = () => {
             <h2 id="preferences-title" className="py-3 text-xs font-bold text-stone-600">
               {t('settingsDescription')}
             </h2>
-            <fieldset className="border-t border-stone-200 py-4">
+            <fieldset disabled={isDisabled} className="border-t border-stone-200 py-4">
               <legend className="sr-only">{t('interfaceLanguage')}</legend>
               <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6">
                 <div className="flex min-w-0 shrink-0">
@@ -62,7 +63,12 @@ export const ProfileSettingsPage = () => {
                           name="interface-language"
                           value={language}
                           checked={activeLanguage === language}
-                          onChange={() => void i18n.changeLanguage(language)}
+                          onChange={() => {
+                            if (activeLanguage !== language) saveLanguage(language);
+                          }}
+                          onClick={() => {
+                            if (activeLanguage === language) saveLanguage(language);
+                          }}
                         />
                         <span className="flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-bold text-stone-600 transition-colors peer-checked:bg-white peer-checked:text-stone-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ketchup peer-focus-visible:ring-offset-2 sm:text-sm">
                           <img
@@ -79,6 +85,16 @@ export const ProfileSettingsPage = () => {
                 </div>
               </div>
             </fieldset>
+            {isSaving && (
+              <p role="status" className="text-sm text-stone-600">
+                {t('common:saving')}
+              </p>
+            )}
+            {hasSaveError && (
+              <p role="alert" className="text-sm text-red-700">
+                {t('languageSaveFailed')}
+              </p>
+            )}
           </section>
         </div>
       </Container>

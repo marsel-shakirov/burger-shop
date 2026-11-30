@@ -9,6 +9,7 @@ const profile: Profile = {
   phone: '+7 999 123-45-67',
   birthDate: '1990-03-07',
   gender: 'male',
+  locale: null,
 };
 
 describe('getChangedFields', () => {

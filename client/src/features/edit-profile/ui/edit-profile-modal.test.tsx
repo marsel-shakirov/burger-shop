@@ -13,6 +13,7 @@ const profile: Profile = {
   phone: '+79990000000',
   birthDate: '1990-05-07',
   gender: 'female',
+  locale: null,
 };
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -51,7 +52,13 @@ describe('EditProfileModal: личные данные', () => {
   });
 
   it('для пустого профиля выбирает «Не указывать» и оставляет поля пустыми', () => {
-    renderModal('personal', { name: null, phone: null, birthDate: null, gender: null });
+    renderModal('personal', {
+      name: null,
+      phone: null,
+      birthDate: null,
+      gender: null,
+      locale: null,
+    });
 
     expect(getField('Имя').value).toBe('');
     expect(getField('День').value).toBe('');

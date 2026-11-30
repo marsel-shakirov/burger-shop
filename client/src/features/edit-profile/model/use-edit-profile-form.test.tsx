@@ -14,6 +14,7 @@ const profile: Profile = {
   phone: '+79990000000',
   birthDate: '1990-05-17',
   gender: 'female',
+  locale: null,
 };
 
 const personalFields = {

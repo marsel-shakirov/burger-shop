@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type SubmitEvent, useState } from 'react';
 
-import { type Profile, profileQueryOptions } from '@/entities/profile';
+import { type Profile, profileQueryOptions, updateProfile } from '@/entities/profile';
 
-import { updateProfile } from '../api/update-profile';
 import { getChangedFields } from '../lib/get-changed-fields';
 import { getEditProfileError } from '../lib/get-edit-profile-error';
 import { readProfileForm } from '../lib/read-profile-form';
@@ -28,7 +27,9 @@ export const useEditProfileForm = ({
   const { mutate, isPending, error, reset } = useMutation({
     mutationFn: updateProfile,
     onSuccess: (updated) => {
-      queryClient.setQueryData(profileQueryOptions(userId).queryKey, updated);
+      queryClient.setQueryData(profileQueryOptions(userId).queryKey, (current) =>
+        current ? { ...updated, locale: current.locale } : updated,
+      );
       onClose();
     },
   });

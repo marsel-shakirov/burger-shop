@@ -1,6 +1,7 @@
 export const profile = {
   settings: 'Настройки',
   interfaceLanguage: 'Язык интерфейса',
+  languageSaveFailed: 'Не удалось сохранить язык. Попробуйте ещё раз.',
   settingsDescription: 'Здесь можно управлять настройками профиля и магазина.',
   preferences: 'Общие',
   interfaceLanguageDescription: 'Используется во всех разделах магазина.',

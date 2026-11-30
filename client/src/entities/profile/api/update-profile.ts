@@ -1,9 +1,8 @@
-import type { Profile } from '@/entities/profile';
 import { authFetch, createApiError, readJson } from '@/shared/api';
 
-import type { ProfileUpdate } from '../model/edit-profile.types';
+import type { Profile } from '../model/profile.types';
 
-export const updateProfile = async (data: ProfileUpdate): Promise<Profile> => {
+export const updateProfile = async (data: Partial<Profile>): Promise<Profile> => {
   const response = await authFetch('/api/profile', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
