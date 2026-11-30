@@ -18,7 +18,11 @@ import {
 } from './modules/auth/auth.schema.ts';
 import { mergeCartBodySchema, updateCartItemBodySchema } from './modules/cart/cart.schema.ts';
 import { mergeFavoritesBodySchema } from './modules/favorites/favorites.schema.ts';
-import { createOrderBodySchema, orderParamsSchema } from './modules/orders/orders.schema.ts';
+import {
+  createOrderBodySchema,
+  orderDetailsQuerySchema,
+  orderParamsSchema,
+} from './modules/orders/orders.schema.ts';
 import { getProductsQuerySchema } from './modules/products/products.schema.ts';
 import { updateProfileBodySchema } from './modules/profile/profile.schema.ts';
 
@@ -905,14 +909,14 @@ registry.registerPath({
     'Возвращает сохранённые данные заказа и его позиции в порядке lineNumber. Чужие заказы не раскрываются.',
   tags: ['Orders'],
   security: [{ SessionCookie: [] }],
-  request: { params: orderParamsSchema },
+  request: { params: orderParamsSchema, query: orderDetailsQuerySchema },
   responses: {
     200: {
       description: 'Детали заказа.',
       content: { 'application/json': { schema: orderDetailsSchema } },
     },
     400: {
-      description: 'Некорректный UUID заказа.',
+      description: 'Некорректный UUID заказа или неподдерживаемая локаль.',
       content: { 'application/json': { schema: errorSchema } },
     },
     401: {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { localPhoneSchema } from '../../lib/local-phone.schema.ts';
+import { localeSchema } from '../../lib/locale.schema.ts';
 import { productIdSchema } from '../../lib/product-id.schema.ts';
 import { CART_MAX_QUANTITY } from '../cart/cart.constants.ts';
 
@@ -55,5 +56,11 @@ export const listOrdersQuerySchema = z.strictObject({
 });
 
 export const orderParamsSchema = z.strictObject({ id: z.uuid() });
+
+export const orderDetailsQuerySchema = z.object({
+  locale: localeSchema.describe(
+    'Язык сохранённых названий товаров. При отсутствии английского названия возвращается русское.',
+  ),
+});
 
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;

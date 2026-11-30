@@ -1,11 +1,13 @@
 import type { PoolClient } from 'pg';
 
 import { pool } from '../../db.ts';
+import type { Locale } from '../../lib/locale.schema.ts';
 import type { CreateOrderInput, OrderCursor } from './orders.schema.ts';
 
 export type OrderCartItem = {
   productId: number;
   productName: string;
+  productNameEn: string | null;
   quantity: number;
   unitPrice: number;
 };
@@ -50,14 +52,17 @@ export async function findOrders(userId: string, limit: number, cursor?: OrderCu
   return rows;
 }
 
-export async function findOrderDetails(userId: string, orderId: string) {
+export async function findOrderDetails(userId: string, orderId: string, locale: Locale) {
   const { rows } = await pool.query<OrderDetails>(
     `SELECT ${orderSummaryColumns},
             COALESCE((
               SELECT jsonb_agg(
                 jsonb_build_object(
                   'lineNumber', item.line_number,
-                  'productName', item.product_name,
+                  'productName', CASE WHEN $3 = 'en'
+                    THEN COALESCE(item.product_name_en, item.product_name)
+                    ELSE item.product_name
+                  END,
                   'unitPrice', item.unit_price,
                   'quantity', item.quantity
                 ) ORDER BY item.line_number
@@ -67,7 +72,7 @@ export async function findOrderDetails(userId: string, orderId: string) {
             ), '[]'::jsonb) AS items
        FROM public.orders
       WHERE user_id = $1 AND id = $2`,
-    [userId, orderId],
+    [userId, orderId, locale],
   );
 
   return rows[0];
@@ -110,9 +115,12 @@ export async function findOrderByKey(client: PoolClient, userId: string, key: st
 
 export async function lockOrderCart(client: PoolClient, userId: string) {
   const result = await client.query<OrderCartItem>(
-    `SELECT p.id AS "productId", p.name AS "productName", c.quantity, p.price AS "unitPrice"
+    `SELECT p.id AS "productId", p.name AS "productName", translation.name AS "productNameEn",
+            c.quantity, p.price AS "unitPrice"
        FROM public.cart_items c
        JOIN public.products p ON p.id = c.product_id
+       LEFT JOIN public.product_translations AS translation
+         ON translation.product_id = p.id AND translation.locale = 'en'
       WHERE c.user_id = $1
       ORDER BY c.product_id
       FOR UPDATE OF c`,
@@ -150,14 +158,16 @@ export async function insertOrderItems(
   items: OrderCartItem[],
 ) {
   await client.query(
-    `INSERT INTO public.order_items (order_id, line_number, product_id, product_name, unit_price, quantity)
-     SELECT $1, line_number, product_id, product_name, unit_price, quantity
-       FROM unnest($2::int[], $3::text[], $4::int[], $5::smallint[]) WITH ORDINALITY
-            AS items(product_id, product_name, unit_price, quantity, line_number)`,
+    `INSERT INTO public.order_items
+       (order_id, line_number, product_id, product_name, product_name_en, unit_price, quantity)
+     SELECT $1, line_number, product_id, product_name, product_name_en, unit_price, quantity
+       FROM unnest($2::int[], $3::text[], $4::text[], $5::int[], $6::smallint[]) WITH ORDINALITY
+            AS items(product_id, product_name, product_name_en, unit_price, quantity, line_number)`,
     [
       orderId,
       items.map((item) => item.productId),
       items.map((item) => item.productName),
+      items.map((item) => item.productNameEn),
       items.map((item) => item.unitPrice),
       items.map((item) => item.quantity),
     ],

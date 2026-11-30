@@ -20,7 +20,13 @@ vi.mock('./orders.repository.ts');
 
 const client = {} as PoolClient;
 const userId = 'user-1';
-const cartItem = { productId: 1, productName: 'Burger', quantity: 2, unitPrice: 300 };
+const cartItem = {
+  productId: 1,
+  productName: 'Бургер',
+  productNameEn: 'Burger',
+  quantity: 2,
+  unitPrice: 300,
+};
 const body = {
   idempotencyKey: '41ed2522-2f4e-4fd7-8671-45284a4e03aa',
   customerName: ' Анна ',
@@ -104,19 +110,26 @@ describe('GET /api/orders', () => {
 });
 
 describe('GET /api/orders/:id', () => {
-  it('возвращает детали заказа текущего пользователя', async () => {
-    const details = {
-      ...orderSummary,
-      items: [{ lineNumber: 1, productName: 'Burger', unitPrice: 300, quantity: 2 }],
-    };
-    vi.mocked(findOrderDetails).mockResolvedValue(details);
+  it.each([
+    ['', 'ru', 'Бургер'],
+    ['?locale=ru', 'ru', 'Бургер'],
+    ['?locale=en', 'en', 'Burger'],
+  ])(
+    'возвращает сохранённые позиции заказа текущего пользователя для запроса %s',
+    async (query, locale, productName) => {
+      const details = {
+        ...orderSummary,
+        items: [{ lineNumber: 1, productName, unitPrice: 300, quantity: 2 }],
+      };
+      vi.mocked(findOrderDetails).mockResolvedValue(details);
 
-    const response = await api().get(`/api/orders/${orderSummary.id}`);
+      const response = await api().get(`/api/orders/${orderSummary.id}${query}`);
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual(details);
-    expect(findOrderDetails).toHaveBeenCalledWith(userId, orderSummary.id);
-  });
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(details);
+      expect(findOrderDetails).toHaveBeenCalledWith(userId, orderSummary.id, locale);
+    },
+  );
 
   it('возвращает 404, если среди заказов пользователя нет указанного заказа', async () => {
     const response = await api().get(`/api/orders/${orderSummary.id}`);
@@ -127,6 +140,13 @@ describe('GET /api/orders/:id', () => {
 
   it('отклоняет некорректный UUID', async () => {
     const response = await api().get('/api/orders/invalid');
+
+    expect(response.status).toBe(400);
+    expect(findOrderDetails).not.toHaveBeenCalled();
+  });
+
+  it.each(['?locale=de', '?locale=ru&locale=en'])('отклоняет локаль %s', async (query) => {
+    const response = await api().get(`/api/orders/${orderSummary.id}${query}`);
 
     expect(response.status).toBe(400);
     expect(findOrderDetails).not.toHaveBeenCalled();
@@ -180,6 +200,7 @@ describe('POST /api/orders', () => {
     expect(findOrderByKey).toHaveBeenCalledWith(client, userId, body.idempotencyKey);
     expect(lockOrderCart).not.toHaveBeenCalled();
     expect(insertOrder).not.toHaveBeenCalled();
+    expect(insertOrderItems).not.toHaveBeenCalled();
   });
 
   it('отклоняет запрос без сессии', async () => {
