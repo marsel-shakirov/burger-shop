@@ -6,6 +6,7 @@ import {
 import { z } from 'zod';
 
 import { env } from './config/env.ts';
+import { catalogLocaleQuerySchema } from './lib/catalog-locale.schema.ts';
 import { productIdParamsSchema } from './lib/product-id.schema.ts';
 import {
   authCallbackQuerySchema,
@@ -432,10 +433,15 @@ registry.registerPath({
   path: '/menu',
   summary: 'Получить меню и категории',
   tags: ['Menu'],
+  request: { query: catalogLocaleQuerySchema },
   responses: {
     200: {
       description: 'Список меню с категориями.',
       content: { 'application/json': { schema: z.array(menuSchema) } },
+    },
+    400: {
+      description: 'Некорректные параметры запроса.',
+      content: { 'application/json': { schema: errorSchema } },
     },
     500: {
       description: 'Внутренняя ошибка сервера.',
@@ -471,10 +477,15 @@ registry.registerPath({
   path: '/promos',
   summary: 'Получить активные акции',
   tags: ['Promos'],
+  request: { query: catalogLocaleQuerySchema },
   responses: {
     200: {
       description: 'Активные акции в порядке сортировки.',
       content: { 'application/json': { schema: z.array(promoSchema) } },
+    },
+    400: {
+      description: 'Некорректные параметры запроса.',
+      content: { 'application/json': { schema: errorSchema } },
     },
     500: {
       description: 'Внутренняя ошибка сервера.',

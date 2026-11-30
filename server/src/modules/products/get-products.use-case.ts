@@ -5,6 +5,7 @@ import type { GetProductQuery } from './products.schema.ts';
 
 export async function getProductsUseCase(query: GetProductQuery) {
   const rows = await findProducts({
+    locale: query.locale,
     menu: query.menu,
     category: query.category,
     orderColumn: PRODUCT_SORT_COLUMNS[query.sort],

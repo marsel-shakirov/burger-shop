@@ -40,8 +40,9 @@ describe('getPromosUseCase', () => {
       },
     ]);
 
-    const promos = await getPromosUseCase();
+    const promos = await getPromosUseCase('en');
 
+    expect(findActivePromos).toHaveBeenCalledWith('en');
     expect(promos.map((promo) => promo.id)).toEqual([2, 1]);
     expect(promos[0]).toMatchObject({ kind: 'bonus', ctaLabel: 'Зарегистрироваться' });
     expect(promos[1]).toMatchObject({
@@ -54,6 +55,6 @@ describe('getPromosUseCase', () => {
   it('возвращает пустой список без активных акций', async () => {
     vi.mocked(findActivePromos).mockResolvedValue([]);
 
-    await expect(getPromosUseCase()).resolves.toEqual([]);
+    await expect(getPromosUseCase('ru')).resolves.toEqual([]);
   });
 });

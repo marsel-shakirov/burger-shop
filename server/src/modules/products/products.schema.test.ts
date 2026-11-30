@@ -4,7 +4,11 @@ import { getProductsQuerySchema } from './products.schema.ts';
 
 describe('getProductsQuerySchema', () => {
   it('по умолчанию сортирует по рейтингу по убыванию', () => {
-    expect(getProductsQuerySchema.parse({})).toEqual({ sort: 'rating', order: 'desc' });
+    expect(getProductsQuerySchema.parse({})).toEqual({
+      locale: 'ru',
+      sort: 'rating',
+      order: 'desc',
+    });
   });
 
   it('берёт меню, категорию и сортировку из запроса и отбрасывает остальное', () => {
@@ -14,9 +18,10 @@ describe('getProductsQuerySchema', () => {
         category: 'hot-dogs',
         sort: 'price',
         order: 'asc',
+        locale: 'en',
         page: '2',
       }),
-    ).toEqual({ menu: 'burgers', category: 'hot-dogs', sort: 'price', order: 'asc' });
+    ).toEqual({ menu: 'burgers', category: 'hot-dogs', sort: 'price', order: 'asc', locale: 'en' });
   });
 
   it.each(['burgers', 'hot-dogs', 'combo-2', '42'])('принимает slug %s', (slug) => {

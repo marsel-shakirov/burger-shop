@@ -17,16 +17,23 @@ describe('GET /api/products', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
-    expect(getProductsUseCase).toHaveBeenCalledWith({ sort: 'rating', order: 'desc' });
+    expect(getProductsUseCase).toHaveBeenCalledWith({
+      locale: 'ru',
+      sort: 'rating',
+      order: 'desc',
+    });
     expect(createSupabase).not.toHaveBeenCalled();
   });
 
-  it('передаёт фильтры и сортировку из query', async () => {
+  it('передаёт фильтры, сортировку и локаль из query', async () => {
     vi.mocked(getProductsUseCase).mockResolvedValue([]);
 
-    await request(app).get('/api/products?menu=burgers&category=classic&sort=price&order=asc');
+    await request(app).get(
+      '/api/products?menu=burgers&category=classic&sort=price&order=asc&locale=en',
+    );
 
     expect(getProductsUseCase).toHaveBeenCalledWith({
+      locale: 'en',
       menu: 'burgers',
       category: 'classic',
       sort: 'price',
@@ -38,6 +45,8 @@ describe('GET /api/products', () => {
     ['неизвестная сортировка', '?sort=name'],
     ['некорректный slug', '?menu=Burgers'],
     ['несколько меню', '?menu=burgers&menu=drinks'],
+    ['неподдерживаемая локаль', '?locale=de'],
+    ['несколько локалей', '?locale=ru&locale=en'],
   ])('отвечает 400: %s', async (_case, query) => {
     const response = await request(app).get(`/api/products${query}`);
 

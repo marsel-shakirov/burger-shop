@@ -11,6 +11,28 @@ function toPromoLink(promo: PromoRow) {
   };
 }
 
+function localizePromo(promo: PromoRow): PromoRow {
+  const { translation } = promo;
+  if (!translation || translation.value === null || translation.value_caption === null) {
+    return promo;
+  }
+
+  const texts = {
+    title: translation.title,
+    description: translation.description,
+    terms: translation.terms,
+    value: translation.value,
+    value_caption: translation.value_caption,
+  };
+
+  if (promo.kind === 'bonus') {
+    if (translation.cta_label === null) return promo;
+    return { ...promo, ...texts, cta_label: translation.cta_label };
+  }
+
+  return { ...promo, ...texts };
+}
+
 function toPromoDetails(promo: PromoRow) {
   switch (promo.kind) {
     case 'coupon':
@@ -30,7 +52,9 @@ function toPromoDetails(promo: PromoRow) {
   }
 }
 
-export function toPromoResponse(promo: PromoRow) {
+export function toPromoResponse(row: PromoRow) {
+  const promo = localizePromo(row);
+
   return {
     id: promo.id,
     title: promo.title,

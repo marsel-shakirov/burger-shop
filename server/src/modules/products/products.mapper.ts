@@ -19,6 +19,8 @@ export function toProductResponse({
   id,
   name,
   description,
+  translated_name,
+  translated_description,
   price,
   amount,
   unit,
@@ -29,8 +31,8 @@ export function toProductResponse({
 }: ProductRow): ProductResponse {
   return {
     id,
-    name,
-    description,
+    name: translated_name ?? name,
+    description: translated_description ?? description,
     price,
     amount,
     unit,

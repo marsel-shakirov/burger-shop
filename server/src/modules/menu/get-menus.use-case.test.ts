@@ -6,18 +6,33 @@ import { findMenus } from './menus.repository.ts';
 vi.mock('./menus.repository.ts', () => ({ findMenus: vi.fn() }));
 
 describe('getMenusUseCase', () => {
-  it('возвращает меню с категориями из репозитория', async () => {
-    const menus = [
+  it('переводит меню и категории, используя русские названия при отсутствии перевода', async () => {
+    vi.mocked(findMenus).mockResolvedValue([
       {
         id: 1,
         slug: 'burgers',
         name: 'Бургеры',
-        categories: [{ id: 1, slug: 'classic', name: 'Классические' }],
+        translatedName: 'Burgers',
+        categories: [
+          { id: 1, slug: 'classic', name: 'Классические', translatedName: 'Classic' },
+          { id: 2, slug: 'fish', name: 'Рыба', translatedName: null },
+        ],
+      },
+      { id: 2, slug: 'drinks', name: 'Напитки', translatedName: null, categories: [] },
+    ]);
+
+    await expect(getMenusUseCase('en')).resolves.toEqual([
+      {
+        id: 1,
+        slug: 'burgers',
+        name: 'Burgers',
+        categories: [
+          { id: 1, slug: 'classic', name: 'Classic' },
+          { id: 2, slug: 'fish', name: 'Рыба' },
+        ],
       },
       { id: 2, slug: 'drinks', name: 'Напитки', categories: [] },
-    ];
-    vi.mocked(findMenus).mockResolvedValue(menus);
-
-    await expect(getMenusUseCase()).resolves.toEqual(menus);
+    ]);
+    expect(findMenus).toHaveBeenCalledWith('en');
   });
 });

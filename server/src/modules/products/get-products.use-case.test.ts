@@ -7,12 +7,19 @@ import { findProducts } from './products.repository.ts';
 vi.mock('./products.repository.ts', () => ({ findProducts: vi.fn() }));
 
 describe('getProductsUseCase', () => {
-  it('передаёт фильтры и колонку сортировки в репозиторий', async () => {
+  it('передаёт фильтры, колонку сортировки и локаль в репозиторий', async () => {
     vi.mocked(findProducts).mockResolvedValue([]);
 
-    await getProductsUseCase({ menu: 'burgers', category: 'classic', sort: 'price', order: 'asc' });
+    await getProductsUseCase({
+      locale: 'en',
+      menu: 'burgers',
+      category: 'classic',
+      sort: 'price',
+      order: 'asc',
+    });
 
     expect(findProducts).toHaveBeenCalledWith({
+      locale: 'en',
       menu: 'burgers',
       category: 'classic',
       orderColumn: 'price',
@@ -23,7 +30,7 @@ describe('getProductsUseCase', () => {
   it.each(['popularity', 'price', 'rating'] as const)('сортирует по колонке %s', async (sort) => {
     vi.mocked(findProducts).mockResolvedValue([]);
 
-    await getProductsUseCase({ sort, order: 'desc' });
+    await getProductsUseCase({ locale: 'ru', sort, order: 'desc' });
 
     expect(findProducts).toHaveBeenCalledWith(expect.objectContaining({ orderColumn: sort }));
   });
@@ -44,7 +51,9 @@ describe('getProductsUseCase', () => {
       },
     ]);
 
-    await expect(getProductsUseCase({ sort: 'rating', order: 'desc' })).resolves.toEqual([
+    await expect(
+      getProductsUseCase({ locale: 'ru', sort: 'rating', order: 'desc' }),
+    ).resolves.toEqual([
       {
         id: 1,
         name: 'Классический',

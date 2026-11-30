@@ -36,6 +36,15 @@ const bonus = (overrides: Partial<PromoRow> = {}) =>
     ...overrides,
   }) as PromoRow;
 
+const translation = {
+  title: 'Burger offer',
+  description: 'Save this week',
+  terms: 'Weekdays only',
+  value: '-20%',
+  value_caption: 'off burgers',
+  cta_label: 'Sign up',
+};
+
 describe('toPromoResponse', () => {
   it('собирает купон с кодом', () => {
     expect(toPromoResponse(coupon())).toEqual({
@@ -67,6 +76,34 @@ describe('toPromoResponse', () => {
   it('не добавляет купону текст кнопки', () => {
     expect(toPromoResponse(coupon())).not.toHaveProperty('ctaLabel');
   });
+
+  it('переводит купон без текста кнопки', () => {
+    const response = toPromoResponse(coupon({ translation: { ...translation, cta_label: null } }));
+
+    expect(response).toMatchObject({
+      title: translation.title,
+      description: translation.description,
+      terms: translation.terms,
+      value: translation.value,
+      valueCaption: translation.value_caption,
+      code: 'BURGER20',
+    });
+  });
+
+  it('подставляет перевод бонусной акции вместе с текстом кнопки', () => {
+    const response = toPromoResponse(bonus({ translation }));
+
+    expect(response).toMatchObject({ title: translation.title, ctaLabel: translation.cta_label });
+  });
+
+  it.each(['value', 'value_caption', 'cta_label'] as const)(
+    'возвращает полный русский текст акции, если не переведено поле %s',
+    (field) => {
+      expect(toPromoResponse(bonus({ translation: { ...translation, [field]: null } }))).toEqual(
+        toPromoResponse(bonus()),
+      );
+    },
+  );
 
   it('добавляет картинки, если у акции есть изображение', () => {
     expect(toPromoResponse(coupon({ image_path: 'promos/burger-week' }))).toMatchObject(
