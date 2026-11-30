@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { env } from './config/env.ts';
 import { catalogLocaleQuerySchema } from './lib/catalog-locale.schema.ts';
+import { localeSchema } from './lib/locale.schema.ts';
 import { productIdParamsSchema } from './lib/product-id.schema.ts';
 import {
   authCallbackQuerySchema,
@@ -64,6 +65,7 @@ const profileResponseSchema = registry.register(
     phone: z.string().nullable(),
     birthDate: z.iso.date().nullable(),
     gender: z.enum(['female', 'male']).nullable(),
+    locale: localeSchema.nullable(),
   }),
 );
 

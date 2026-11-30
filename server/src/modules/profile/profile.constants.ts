@@ -7,6 +7,7 @@ export const EMPTY_PROFILE: ProfileResponse = {
   phone: null,
   birthDate: null,
   gender: null,
+  locale: null,
 };
 
 export const MIN_BIRTH_DATE = '1900-01-01';
@@ -20,4 +21,5 @@ export const INVALID_FIELD_CODES = new Map<string, string>([
   ['phone', 'invalid_phone'],
   ['birthDate', 'invalid_birth_date'],
   ['gender', 'invalid_gender'],
+  ['locale', 'invalid_locale'],
 ]);

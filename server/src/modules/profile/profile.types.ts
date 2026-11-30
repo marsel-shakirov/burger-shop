@@ -1,3 +1,4 @@
+import type { Locale } from '../../lib/locale.schema.ts';
 import type { GENDERS } from './profile.constants.ts';
 
 export type Gender = (typeof GENDERS)[number];
@@ -8,6 +9,7 @@ export interface ProfileRow {
   phone: string | null;
   birth_date: string | null;
   gender: Gender | null;
+  locale: Locale | null;
 }
 
 export interface ProfileInput {
@@ -15,4 +17,5 @@ export interface ProfileInput {
   phone?: string | null;
   birthDate?: string | null;
   gender?: Gender | null;
+  locale?: Locale | null;
 }

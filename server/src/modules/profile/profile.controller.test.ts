@@ -12,7 +12,13 @@ vi.mock('../../supabase.ts', () => ({ createSupabase: vi.fn(), createStatelessSu
 vi.mock('./get-profile.use-case.ts', () => ({ getProfileUseCase: vi.fn() }));
 vi.mock('./update-profile.use-case.ts', () => ({ updateProfileUseCase: vi.fn() }));
 
-const profile = { name: 'Иван', phone: '+79991234567', birthDate: null, gender: null };
+const profile = {
+  name: 'Иван',
+  phone: '+79991234567',
+  birthDate: null,
+  gender: null,
+  locale: null,
+};
 
 beforeEach(() => {
   const supabase = createSupabaseMock();
@@ -58,12 +64,26 @@ describe('PATCH /api/profile', () => {
     expect(updateProfileUseCase).toHaveBeenCalledWith('user-1', { phone: null });
   });
 
+  it.each(['ru', 'en', null] as const)(
+    'сохраняет локаль %s текущего пользователя',
+    async (locale) => {
+      vi.mocked(updateProfileUseCase).mockResolvedValue({ ...profile, locale });
+
+      const response = await api().patch('/api/profile').send({ locale });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ ...profile, locale });
+      expect(updateProfileUseCase).toHaveBeenCalledWith('user-1', { locale });
+    },
+  );
+
   it.each([
     ['name', { name: 'а'.repeat(51) }, 'invalid_name'],
     ['phone', { phone: '123' }, 'invalid_phone'],
     ['phone', { phone: '+447911123456' }, 'invalid_phone'],
     ['birthDate', { birthDate: '1899-12-31' }, 'invalid_birth_date'],
     ['gender', { gender: 'other' }, 'invalid_gender'],
+    ['locale', { locale: 'de' }, 'invalid_locale'],
   ])('отдаёт код ошибки поля %s', async (_field, body, code) => {
     const response = await api().patch('/api/profile').send(body);
 

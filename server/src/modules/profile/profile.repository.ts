@@ -2,13 +2,14 @@ import { pool } from '../../db.ts';
 import { isForeignKeyViolation } from '../../lib/foreign-key-error.ts';
 import type { ProfileInput, ProfileRow } from './profile.types.ts';
 
-const PROFILE_COLUMNS = 'id, name, phone, birth_date, gender';
+const PROFILE_COLUMNS = 'id, name, phone, birth_date, gender, locale';
 
 const INPUT_COLUMNS: Record<keyof ProfileInput, string> = {
   name: 'name',
   phone: 'phone',
   birthDate: 'birth_date',
   gender: 'gender',
+  locale: 'locale',
 };
 
 export async function findProfile(userId: string): Promise<ProfileRow | undefined> {

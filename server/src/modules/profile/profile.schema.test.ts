@@ -28,8 +28,15 @@ describe('updateProfileBodySchema', () => {
         phone: '+79991234567',
         birthDate: '1990-05-17',
         gender: 'male',
+        locale: 'en',
       }),
-    ).toEqual({ name: 'Иван', phone: '+79991234567', birthDate: '1990-05-17', gender: 'male' });
+    ).toEqual({
+      name: 'Иван',
+      phone: '+79991234567',
+      birthDate: '1990-05-17',
+      gender: 'male',
+      locale: 'en',
+    });
   });
 });
 

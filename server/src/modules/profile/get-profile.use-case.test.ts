@@ -14,6 +14,7 @@ describe('getProfileUseCase', () => {
       phone: null,
       birth_date: '1990-05-17',
       gender: 'male',
+      locale: 'en',
     });
 
     await expect(getProfileUseCase('user-1')).resolves.toEqual({
@@ -21,6 +22,7 @@ describe('getProfileUseCase', () => {
       phone: null,
       birthDate: '1990-05-17',
       gender: 'male',
+      locale: 'en',
     });
     expect(findProfile).toHaveBeenCalledWith('user-1');
   });

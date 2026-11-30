@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { localPhoneSchema } from '../../lib/local-phone.schema.ts';
+import { localeSchema } from '../../lib/locale.schema.ts';
 import {
   GENDERS,
   MAX_UTC_OFFSET_MS,
@@ -24,5 +25,6 @@ export const updateProfileBodySchema = z
       .refine((value) => value >= MIN_BIRTH_DATE && value <= latestToday())
       .nullish(),
     gender: z.enum(GENDERS).nullish(),
+    locale: localeSchema.nullish(),
   })
   .refine((input) => Object.keys(input).length > 0);

@@ -58,9 +58,11 @@ export const listOrdersQuerySchema = z.strictObject({
 export const orderParamsSchema = z.strictObject({ id: z.uuid() });
 
 export const orderDetailsQuerySchema = z.object({
-  locale: localeSchema.describe(
-    'Язык сохранённых названий товаров. При отсутствии английского названия возвращается русское.',
-  ),
+  locale: localeSchema
+    .default('ru')
+    .describe(
+      'Язык сохранённых названий товаров. При отсутствии английского названия возвращается русское.',
+    ),
 });
 
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
