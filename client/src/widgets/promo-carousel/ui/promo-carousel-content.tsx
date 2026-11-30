@@ -26,15 +26,20 @@ export const PromoCarouselContent = ({ className }: PromoCarouselContentProps) =
 
   if (promos.length === 0) return null;
 
+  const title = t('title');
+
   return (
-    <Carousel
-      label={t('title')}
-      className={className}
-      items={promos}
-      getKey={(promo) => promo.id}
-      renderItem={(promo, index) => <PromoSlide promo={promo} priority={index === 0} />}
-      trackClassName={PROMO_TRACK_CLASS}
-      slideClassName={PROMO_SLIDE_CLASS}
-    />
+    <>
+      <h2 className="sr-only">{title}</h2>
+      <Carousel
+        label={title}
+        className={className}
+        items={promos}
+        getKey={(promo) => promo.id}
+        renderItem={(promo, index) => <PromoSlide promo={promo} priority={index === 0} />}
+        trackClassName={PROMO_TRACK_CLASS}
+        slideClassName={PROMO_SLIDE_CLASS}
+      />
+    </>
   );
 };

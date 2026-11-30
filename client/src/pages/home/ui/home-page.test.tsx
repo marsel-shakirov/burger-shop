@@ -189,7 +189,7 @@ describe('HomePage: каталог', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Говядина' })).toBeDefined();
-    expect(getSectionTitles()).toEqual(['Говядина', 'Курица', 'Кола']);
+    expect(getSectionTitles()).toEqual(['Акции и бонусы', 'Говядина', 'Курица', 'Кола']);
     expect(getProductNames('Говядина')).toEqual(['Чизбургер', 'Гамбургер']);
     expect(getProductNames('Курица')).toEqual(['Чикенбургер']);
     expect(getProductNames('Кола')).toEqual(['Кола']);
@@ -286,7 +286,7 @@ describe('HomePage: ошибки', () => {
     expect(
       (await screen.findAllByRole('heading', { level: 3 })).map((heading) => heading.textContent),
     ).toEqual(expect.arrayContaining(['Чизбургер', 'Гамбургер', 'Кола', 'Чикенбургер']));
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(getSectionTitles()).toEqual(['Акции и бонусы']);
   });
 
   it('«Повторить» в панели загружает меню снова', async () => {
@@ -308,7 +308,11 @@ describe('HomePage: акции', () => {
     renderPage('/', 'menus');
 
     const carousel = await screen.findByRole('region', { name: 'Акции и бонусы' });
-    expect(within(carousel).getByRole('heading', { name: 'Скидка на первый заказ' })).toBeDefined();
+    expect(screen.getAllByRole('heading').slice(0, 3)).toEqual([
+      screen.getByRole('heading', { level: 1, name: 'Меню' }),
+      screen.getByRole('heading', { level: 2, name: 'Акции и бонусы' }),
+      within(carousel).getByRole('heading', { level: 3, name: 'Скидка на первый заказ' }),
+    ]);
     expect(within(carousel).getByRole('button', { name: 'Скопировать код' })).toBeDefined();
   });
 

@@ -32,7 +32,7 @@ export const CarouselControls = ({
 
   return (
     <div className="flex items-center justify-between gap-x-4">
-      <div className="flex items-center gap-x-2" {...hoverHandlers}>
+      <div className="flex items-center" {...hoverHandlers}>
         {Array.from({ length: slidesCount }, (_, index) => (
           <button
             key={index}
@@ -40,8 +40,13 @@ export const CarouselControls = ({
             aria-label={t('showSlide', { number: index + 1 })}
             aria-current={index === activeIndex}
             onClick={() => onSelect(index)}
-            className="relative h-2 w-2 cursor-pointer rounded-full bg-stone-300 focus-ring transition-[width,background-color] duration-300 hover:bg-stone-400 aria-current:w-6 aria-current:bg-orange-600 pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
-          />
+            className="group grid size-6 shrink-0 cursor-pointer place-items-center focus-ring"
+          >
+            <span
+              aria-hidden="true"
+              className="size-2 rounded-full bg-stone-300 transition-[width,background-color] duration-300 group-hover:bg-stone-400 group-aria-[current=true]:w-6 group-aria-[current=true]:bg-orange-600"
+            />
+          </button>
         ))}
       </div>
 
