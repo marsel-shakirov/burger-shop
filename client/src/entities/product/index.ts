@@ -1,4 +1,4 @@
-export { productsQueryOptions } from './api/products-query-options';
+export { PRODUCTS_QUERY_KEY, productsQueryOptions } from './api/products-query-options';
 export {
   ALL_PRODUCTS_PARAMS,
   PRODUCT_SORT_BY,
