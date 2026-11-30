@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import i18next from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Menu, menusQueryOptions } from '@/entities/menu';
@@ -71,13 +72,13 @@ const api: ApiHandlers = {
   'GET /api/products': json(products),
 };
 
-type Preloaded = 'promos' | 'menus';
+type Preloaded = 'promos' | 'menus' | 'none';
 
 const renderPage = (initialEntry = '/', preloaded: Preloaded = 'promos') => {
   const queryClient = createTestQueryClient();
 
-  if (preloaded === 'promos') queryClient.setQueryData(promosQueryOptions().queryKey, promos);
-  else queryClient.setQueryData(menusQueryOptions().queryKey, menus);
+  if (preloaded === 'promos') queryClient.setQueryData(promosQueryOptions('ru').queryKey, promos);
+  if (preloaded === 'menus') queryClient.setQueryData(menusQueryOptions('ru').queryKey, menus);
 
   return render(<HomePage />, {
     wrapper: createWrapper({ queryClient, initialEntries: [initialEntry] }),
@@ -112,6 +113,72 @@ describe('HomePage: загрузка', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Меню' })).toBeDefined();
     expect(screen.getByRole('region', { name: 'Загрузка товаров' })).toBeDefined();
+  });
+});
+
+describe('HomePage: язык каталога', () => {
+  it('загружает каталог по языку, сохраняет корзину и повторно использует русский кэш', async () => {
+    const englishMenus = menus.map((menu) =>
+      menu.slug === 'burgers'
+        ? {
+            ...menu,
+            name: 'Burgers',
+            categories: menu.categories.map((category) =>
+              category.slug === 'beef' ? { ...category, name: 'Beef' } : category,
+            ),
+          }
+        : menu,
+    );
+    const englishProducts = products.map((product) =>
+      product.id === 1 ? { ...product, name: 'Cheeseburger' } : product,
+    );
+    const englishPromos = promos.map((promo) => ({ ...promo, title: 'First order offer' }));
+    const localized =
+      (ru: unknown, en: unknown): ApiHandlers[string] =>
+      (url) =>
+        Response.json(url.searchParams.get('locale') === 'en' ? en : ru);
+
+    const fetchMock = stubApi({
+      'GET /api/menu': localized(menus, englishMenus),
+      'GET /api/products': localized(products, englishProducts),
+      'GET /api/promos': localized(promos, englishPromos),
+    });
+    renderPage('/', 'none');
+
+    expect(await screen.findByRole('radio', { name: 'Бургеры' })).toBeDefined();
+    expect(await screen.findByRole('heading', { name: 'Скидка на первый заказ' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /^Добавить Чизбургер/ }));
+
+    try {
+      await act(async () => {
+        await i18next.changeLanguage('en');
+      });
+
+      expect(await screen.findByRole('radio', { name: 'Burgers' })).toBeDefined();
+      expect(getProductNames('Beef')).toEqual(['Cheeseburger', 'Гамбургер']);
+      expect(await screen.findByRole('heading', { name: 'First order offer' })).toBeDefined();
+      expect(screen.getByRole('group', { name: 'Change quantity: Cheeseburger' })).toBeDefined();
+    } finally {
+      await act(async () => {
+        await i18next.changeLanguage('ru');
+      });
+    }
+
+    expect(await screen.findByRole('radio', { name: 'Бургеры' })).toBeDefined();
+    expect(getProductNames('Говядина')).toEqual(['Чизбургер', 'Гамбургер']);
+    expect(screen.getByRole('group', { name: 'Изменение количества: Чизбургер' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Скидка на первый заказ' })).toBeDefined();
+
+    const requests = fetchMock.mock.calls.map(
+      ([url]) => new URL(url instanceof Request ? url.url : url, 'http://localhost'),
+    );
+    for (const path of ['/api/menu', '/api/products', '/api/promos']) {
+      expect(
+        requests
+          .filter((url) => url.pathname === path)
+          .map((url) => url.searchParams.get('locale')),
+      ).toEqual(['ru', 'en']);
+    }
   });
 });
 

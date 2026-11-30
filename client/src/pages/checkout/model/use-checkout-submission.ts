@@ -3,8 +3,9 @@ import { useRef, useState } from 'react';
 
 import { cartQueryOptions } from '@/entities/cart';
 import { orderHistoryQueryKey } from '@/entities/order';
-import { ALL_PRODUCTS_PARAMS, productsQueryOptions } from '@/entities/product';
+import { ALL_PRODUCTS_PARAMS, PRODUCTS_QUERY_KEY, productsQueryOptions } from '@/entities/product';
 import { isApiError } from '@/shared/api';
+import { useLanguage } from '@/shared/i18n';
 
 import { createOrder, type CreateOrderDetails, type CreateOrderRequest } from '../api/create-order';
 import { useConfirmedCartRefresh } from './use-confirmed-cart-refresh';
@@ -44,6 +45,7 @@ const createIdempotencyKey = () => {
 
 export const useCheckoutSubmission = (userId: string) => {
   const queryClient = useQueryClient();
+  const locale = useLanguage();
   const cartRefresh = useConfirmedCartRefresh(userId);
   const locked = useRef(false);
   const refreshing = useRef(false);
@@ -54,12 +56,13 @@ export const useCheckoutSubmission = (userId: string) => {
     refreshing.current = true;
     setRefreshStatus('pending');
     const cart = cartQueryOptions(userId);
-    const catalog = productsQueryOptions(ALL_PRODUCTS_PARAMS);
+    const catalog = productsQueryOptions(ALL_PRODUCTS_PARAMS, locale);
 
     await Promise.all([
       queryClient.cancelQueries({ queryKey: cart.queryKey, exact: true }),
       queryClient.cancelQueries({ queryKey: catalog.queryKey, exact: true }),
     ]);
+    await queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY, refetchType: 'none' });
     const results = await Promise.allSettled([
       queryClient.query({ ...cart, staleTime: 0, retry: false }),
       queryClient.query({ ...catalog, staleTime: 0, retry: false }),

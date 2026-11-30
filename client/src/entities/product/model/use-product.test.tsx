@@ -1,4 +1,5 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import i18next from 'i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createTestQueryClient, createWrapper, json, pending, stubApi } from '@/shared/testing';
@@ -40,11 +41,13 @@ const renderUseProduct = (
 
 const seedCatalog = (client: TestQueryClient) => {
   client.setQueryData(
-    productsQueryOptions({ menu: 'burgers', sorting: { sort: 'rating', order: 'desc' } }).queryKey,
+    productsQueryOptions({ menu: 'burgers', sorting: { sort: 'rating', order: 'desc' } }, 'ru')
+      .queryKey,
     burgers,
   );
   client.setQueryData(
-    productsQueryOptions({ menu: 'drinks', sorting: { sort: 'price', order: 'asc' } }).queryKey,
+    productsQueryOptions({ menu: 'drinks', sorting: { sort: 'price', order: 'asc' } }, 'ru')
+      .queryKey,
     drinks,
   );
 };
@@ -65,7 +68,7 @@ describe('useProduct', () => {
 
   it('находит товар в полном списке', () => {
     const { result } = renderUseProduct(3, (client) =>
-      client.setQueryData(productsQueryOptions(ALL_PRODUCTS_PARAMS).queryKey, [
+      client.setQueryData(productsQueryOptions(ALL_PRODUCTS_PARAMS, 'ru').queryKey, [
         ...burgers,
         ...drinks,
       ]),
@@ -90,7 +93,40 @@ describe('useProduct', () => {
 
     await waitFor(() => expect(result.current.data?.name).toBe('Гамбургер'));
     const url = new URL(fetchMock.mock.calls[0]?.[0] as string, 'http://localhost');
-    expect(Object.fromEntries(url.searchParams)).toEqual(ALL_PRODUCTS_PARAMS.sorting);
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      locale: 'ru',
+      ...ALL_PRODUCTS_PARAMS.sorting,
+    });
+  });
+
+  it('использует для карточки подборки только на выбранном языке', async () => {
+    stubApi({ 'GET /api/products': pending });
+
+    const { result } = renderUseProduct(3, (client) => {
+      seedCatalog(client);
+      client.setQueryData(
+        productsQueryOptions({ menu: 'drinks', sorting: { sort: 'price', order: 'asc' } }, 'en')
+          .queryKey,
+        [createProduct(3, 'Cola')],
+      );
+    });
+
+    expect(result.current.data?.name).toBe('Кола');
+
+    try {
+      await act(async () => {
+        await i18next.changeLanguage('en');
+      });
+
+      expect(result.current.data?.name).toBe('Cola');
+      expect(result.current.isPlaceholderData).toBe(true);
+    } finally {
+      await act(async () => {
+        await i18next.changeLanguage('ru');
+      });
+    }
+
+    expect(result.current.data?.name).toBe('Кола');
   });
 
   it('возвращает undefined для неизвестного товара', async () => {

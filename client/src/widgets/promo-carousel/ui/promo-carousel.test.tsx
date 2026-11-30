@@ -44,7 +44,7 @@ const bonus: Promo = {
 
 const renderCarousel = (promos?: Promo[]) => {
   const queryClient = createTestQueryClient();
-  if (promos) queryClient.setQueryData(promosQueryOptions().queryKey, promos);
+  if (promos) queryClient.setQueryData(promosQueryOptions('ru').queryKey, promos);
 
   return render(<PromoCarousel />, { wrapper: createWrapper({ queryClient }) });
 };

@@ -7,10 +7,12 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import i18next from 'i18next';
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CartNavBadge, cartQueryOptions, mergeGuestCart, useCartActions } from '@/entities/cart';
 import { orderHistoryQueryKey } from '@/entities/order';
+import { ALL_PRODUCTS_PARAMS, productsQueryOptions } from '@/entities/product';
 import { setSessionUser } from '@/entities/session';
 import {
   type ApiHandlers,
@@ -487,6 +489,57 @@ describe('CheckoutPage: отправка заказа', () => {
     expect(await screen.findByText('Заказ №42 оформлен')).toBeDefined();
     expect(sendOrder).toHaveBeenCalledTimes(2);
     expect(sendOrder.mock.calls[1]?.[1]?.body).toBe(sendOrder.mock.calls[0]?.[1]?.body);
+  });
+});
+
+describe('CheckoutPage: язык каталога', () => {
+  it('при изменении цен обновляет английский каталог и помечает русский кэш устаревшим', async () => {
+    const queryClient = createTestQueryClient();
+    const russianCatalog = productsQueryOptions(ALL_PRODUCTS_PARAMS, 'ru').queryKey;
+    queryClient.setQueryData(russianCatalog, []);
+    const fetchProducts = vi
+      .fn<ApiHandlers[string]>()
+      .mockImplementationOnce(json([{ id: 1, name: 'Burger', price: 300 }]))
+      .mockImplementationOnce(json([{ id: 1, name: 'Burger', price: 350 }]));
+    stubApi({
+      'POST /api/cart/merge': json({ items }),
+      'GET /api/cart': json({ items }),
+      'GET /api/products': fetchProducts,
+      'GET /api/profile': json({
+        name: 'Anna',
+        phone: '+79001234567',
+        birthDate: null,
+        gender: null,
+      }),
+      'POST /api/orders': json({ code: 'cart_changed' }, 409),
+    });
+
+    try {
+      await act(async () => {
+        await i18next.changeLanguage('en');
+      });
+      render(<CheckoutPage />, { wrapper: createWrapper({ queryClient }) });
+
+      const form = await screen.findByRole('form', { name: 'Contact details for your order' });
+      await waitFor(() =>
+        expect(within(form).getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Anna'),
+      );
+      fireEvent.submit(form);
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Items or prices have changed',
+      );
+      expect(screen.getByText('Total').nextElementSibling?.getAttribute('value')).toBe('700');
+      expect(fetchProducts.mock.calls.map(([url]) => url.searchParams.get('locale'))).toEqual([
+        'en',
+        'en',
+      ]);
+      expect(queryClient.getQueryState(russianCatalog)?.isInvalidated).toBe(true);
+    } finally {
+      await act(async () => {
+        await i18next.changeLanguage('ru');
+      });
+    }
   });
 });
 

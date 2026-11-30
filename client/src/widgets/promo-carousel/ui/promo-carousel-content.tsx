@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { promosQueryOptions } from '@/entities/promo';
 import { useSessionStatus } from '@/entities/session';
+import { useLanguage } from '@/shared/i18n';
 import { Carousel } from '@/shared/ui/carousel';
 
 import { PROMO_SLIDE_CLASS, PROMO_TRACK_CLASS } from '../config/promo-carousel.constants';
@@ -15,9 +16,10 @@ interface PromoCarouselContentProps {
 
 export const PromoCarouselContent = ({ className }: PromoCarouselContentProps) => {
   const { t } = useTranslation('promo');
+  const locale = useLanguage();
 
   const status = useSessionStatus();
-  const { data } = useSuspenseQuery(promosQueryOptions());
+  const { data } = useSuspenseQuery(promosQueryOptions(locale));
 
   if (status === 'loading') return <PromoCarouselSkeleton className={className} />;
   const promos = data.filter((promo) => !(status === 'authenticated' && promo.kind === 'bonus'));

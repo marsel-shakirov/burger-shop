@@ -28,7 +28,7 @@ const LocationProbe = () => <output data-testid="search">{useLocation().search}<
 
 const renderModal = (initialEntries: InitialEntry[]) => {
   const queryClient = createTestQueryClient();
-  queryClient.setQueryData(productsQueryOptions(ALL_PRODUCTS_PARAMS).queryKey, products);
+  queryClient.setQueryData(productsQueryOptions(ALL_PRODUCTS_PARAMS, 'ru').queryKey, products);
 
   return render(
     <>
