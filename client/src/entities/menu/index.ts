@@ -1,4 +1,5 @@
 export { menusQueryOptions } from './api/menus-query-options';
+export { CATALOG_SCROLL_STATE } from './config/catalog-navigation';
 export {
   clearCatalogParams,
   parseCatalogParams,

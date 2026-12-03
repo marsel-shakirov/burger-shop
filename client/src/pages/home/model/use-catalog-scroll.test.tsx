@@ -192,8 +192,9 @@ describe('useCatalogScroll: выбор в панели', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it('выбор категории записывает её в адрес и прокручивает', () => {
+  it('выбор категории записывает её в адрес и прокручивает под шапку и панель', () => {
     const { result } = render();
+    result.current.scroll.barRef.current?.style.setProperty('top', '64px');
 
     act(() =>
       result.current.scroll.selectCategory({ menuSlug: 'burgers', categorySlug: 'chicken' }),
@@ -204,7 +205,7 @@ describe('useCatalogScroll: выбор в панели', () => {
       menuSlug: 'burgers',
       categorySlug: 'chicken',
     });
-    expect(scrollTo).toHaveBeenLastCalledWith({ top: 900 - BAR_HEIGHT, behavior: 'smooth' });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 900 - BAR_HEIGHT - 64, behavior: 'smooth' });
   });
 
   it('при включённом уменьшении движения прокручивает без анимации', () => {

@@ -1,4 +1,4 @@
-export type PromoTheme = 'mustard' | 'pickle' | 'ketchup';
+export type PromoTheme = 'mustard' | 'pickle' | 'ketchup' | 'ice' | 'frappe';
 
 export interface PromoLink {
   menu: string;
@@ -12,21 +12,30 @@ interface PromoBase {
   description: string;
   terms: string;
   theme: PromoTheme;
-  value: string;
-  valueCaption: string;
   link?: PromoLink;
   imageUrl?: string;
   imageSrcSet?: string;
 }
 
-export interface CouponPromo extends PromoBase {
+interface PromoOffer extends PromoBase {
+  value: string;
+  valueCaption: string;
+}
+
+export interface CouponPromo extends PromoOffer {
   kind: 'coupon';
   code: string;
 }
 
-export interface BonusPromo extends PromoBase {
+export interface BonusPromo extends PromoOffer {
   kind: 'bonus';
   ctaLabel: string;
 }
 
-export type Promo = CouponPromo | BonusPromo;
+interface ShowcasePromo extends PromoBase {
+  kind: 'showcase';
+  ctaLabel: string;
+  displayImages?: { imageUrl: string; imageSrcSet: string }[];
+}
+
+export type Promo = CouponPromo | BonusPromo | ShowcasePromo;

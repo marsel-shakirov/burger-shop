@@ -1,3 +1,4 @@
+import { CATALOG_SCROLL_STATE } from '@/entities/menu';
 import { type Promo, PromoCard } from '@/entities/promo';
 import { CopyPromoCodeButton } from '@/features/copy-promo-code';
 import { routes } from '@/shared/config';
@@ -37,9 +38,14 @@ export const PromoSlide = ({ promo, priority }: PromoSlideProps) => {
           ),
         }
       : {
-          to: routes.register,
+          to: promo.kind === 'bonus' ? routes.register : getPromoLink(promo.link),
           stub: <PromoCta label={promo.ctaLabel} />,
         };
 
-  return <PromoCard promo={promo} to={to} priority={priority} stub={stub} />;
+  const linkState =
+    promo.kind === 'showcase' && promo.link && !promo.link.productId
+      ? CATALOG_SCROLL_STATE
+      : undefined;
+
+  return <PromoCard promo={promo} to={to} linkState={linkState} priority={priority} stub={stub} />;
 };

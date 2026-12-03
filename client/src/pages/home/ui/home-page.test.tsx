@@ -302,6 +302,50 @@ describe('HomePage: ошибки', () => {
 });
 
 describe('HomePage: акции', () => {
+  it('прокручивает к холодным напиткам с обоих слайдов с одинаковой ссылкой', async () => {
+    const cold = { id: 21, slug: 'cold', name: 'Холодные' };
+    const showcase: Promo = {
+      id: 2,
+      kind: 'showcase',
+      title: 'Со льдом, пожалуйста',
+      description: '',
+      terms: '',
+      theme: 'ice',
+      ctaLabel: 'Холодные напитки',
+      link: { menu: 'drinks', category: cold.slug },
+    };
+    const frappe: Promo = {
+      ...showcase,
+      id: 3,
+      title: 'Клубника или карамель?',
+      theme: 'frappe',
+      ctaLabel: 'Выбрать фраппе',
+    };
+    stubApi({
+      ...api,
+      'GET /api/menu': json(
+        menus.map((menu) => (menu.slug === 'drinks' ? { ...menu, categories: [cold] } : menu)),
+      ),
+      'GET /api/promos': json([showcase, frappe]),
+    });
+
+    renderPage('/', 'none');
+
+    const section = await screen.findByRole('region', { name: cold.name });
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 1400));
+    fireEvent.click(screen.getByRole('radio', { name: 'Курица' }));
+    scrollTo.mockClear();
+
+    for (const [index, promo] of [showcase, frappe].entries()) {
+      fireEvent.click(await screen.findByRole('link', { name: promo.title }));
+
+      expect(screen.getByRole('radio', { name: cold.name })).toHaveProperty('checked', true);
+      expect(scrollTo).toHaveBeenNthCalledWith(index + 1, { top: 1400, behavior: 'smooth' });
+    }
+
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
   it('показывает карусель акций с промокодом', async () => {
     stubApi(api);
 

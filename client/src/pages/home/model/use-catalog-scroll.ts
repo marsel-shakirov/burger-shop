@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 
+import { CATALOG_SCROLL_STATE } from '@/entities/menu';
 import { getPrefersReducedMotion } from '@/shared/lib';
 
 import {
@@ -36,6 +38,7 @@ const getVisibleSection = (sections: CatalogSection[], bar: HTMLElement | null) 
 };
 
 export const useCatalogScroll = (groups: CatalogMenuGroup[] | undefined) => {
+  const location = useLocation();
   const barRef = useRef<HTMLDivElement>(null);
   const hasInitialScrollRef = useRef(false);
   const [currentSection, setCurrentSection] = useState<CatalogSection>();
@@ -78,7 +81,9 @@ export const useCatalogScroll = (groups: CatalogMenuGroup[] | undefined) => {
     const element = getSectionElement(section);
     if (!element) return;
 
-    const offset = barRef.current?.offsetHeight ?? 0;
+    const bar = barRef.current;
+    const stickyTop = bar ? Number.parseFloat(window.getComputedStyle(bar).top) || 0 : 0;
+    const offset = stickyTop + (bar?.offsetHeight ?? 0);
     scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - offset, behavior });
   };
 
@@ -101,17 +106,22 @@ export const useCatalogScroll = (groups: CatalogMenuGroup[] | undefined) => {
     selectSection(section);
   };
 
-  const scrollToInitialSection = useEffectEvent(() => {
-    if (!isLoaded || hasInitialScrollRef.current) return;
+  const scrollToLocationSection = useEffectEvent(() => {
+    if (!isLoaded) return;
+    const isInitial = !hasInitialScrollRef.current;
     hasInitialScrollRef.current = true;
+    if (!isInitial && location.state !== CATALOG_SCROLL_STATE) return;
 
     const section = resolveCatalogSection(sections, menuSlug, categorySlug);
-    if (section) scrollToSection(section, 'instant');
+    if (!section) return;
+
+    if (isInitial) scrollToSection(section, 'instant');
+    else selectSection(section);
   });
 
   useEffect(() => {
-    scrollToInitialSection();
-  }, [isLoaded]);
+    scrollToLocationSection();
+  }, [isLoaded, location.key]);
 
   return { barRef, activeSection, selectMenu, selectCategory };
 };

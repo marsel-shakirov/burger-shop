@@ -73,6 +73,12 @@ export const installDomPolyfills = () => {
     }
   } as unknown as typeof IntersectionObserver;
 
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+
   Object.defineProperty(document, 'fonts', {
     value: { ready: Promise.resolve() },
     configurable: true,

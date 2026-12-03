@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import i18next from 'i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { Product } from '@/entities/product';
+import type { Promo } from '@/entities/promo';
 import { setSessionUser } from '@/entities/session';
 import { routes } from '@/shared/config';
 import { type ApiHandlers, json, stubApi } from '@/shared/testing';
@@ -32,6 +34,53 @@ afterEach(async () => {
 });
 
 describe('App', () => {
+  it('открывает карточку бургера по клику на витринный слайд', async () => {
+    const burger: Product = {
+      id: 1,
+      name: 'Тройной Чизбургер Три Сыра',
+      description: 'Три говяжьи котлеты и три сыра.',
+      price: 300,
+      amount: 200,
+      rating: 5,
+      popularity: 1,
+      categoryId: 1,
+      imageUrl: '/burger.webp',
+      imageSrcSet: '',
+      unit: 'g',
+    };
+    const showcase: Promo = {
+      id: 2,
+      kind: 'showcase',
+      title: 'Тройной. С тремя сырами',
+      description: burger.description,
+      terms: '',
+      theme: 'mustard',
+      ctaLabel: 'Открыть бургер',
+      link: { menu: 'burgers', category: 'beef', productId: burger.id },
+    };
+    stubApi({
+      ...guestApi,
+      'GET /api/menu': json([
+        {
+          id: 1,
+          slug: 'burgers',
+          name: 'Бургеры',
+          categories: [{ id: 1, slug: 'beef', name: 'Говядина' }],
+        },
+      ]),
+      'GET /api/products': json([burger]),
+      'GET /api/promos': json([showcase]),
+    });
+
+    renderAt(routes.home);
+
+    const slide = await screen.findByRole('link', { name: showcase.title });
+    expect(screen.getByText('Открыть бургер')).toBeDefined();
+    fireEvent.click(slide);
+
+    expect(await screen.findByRole('dialog', { name: burger.name })).toBeDefined();
+  });
+
   it('показывает шапку, навигацию и страницу по адресу', async () => {
     stubApi(guestApi);
 
