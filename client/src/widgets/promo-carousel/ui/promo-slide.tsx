@@ -2,6 +2,7 @@ import { CATALOG_SCROLL_STATE } from '@/entities/menu';
 import { type Promo, PromoCard } from '@/entities/promo';
 import { CopyPromoCodeButton } from '@/features/copy-promo-code';
 import { routes } from '@/shared/config';
+import { cn } from '@/shared/lib';
 
 import { getPromoLink } from '../lib/get-promo-link';
 
@@ -16,10 +17,15 @@ const PromoCode = ({ code }: { code: string }) => (
   </span>
 );
 
-const PromoCta = ({ label }: { label: string }) => (
+const PromoCta = ({ label, compact }: { label: string; compact: boolean }) => (
   <span
     aria-hidden="true"
-    className="rounded-full bg-stone-900 px-3.5 py-2.5 text-sm leading-none font-bold whitespace-nowrap text-paper"
+    className={cn(
+      'rounded-full bg-stone-900 py-2.5 leading-none font-bold text-paper',
+      compact
+        ? 'max-w-full px-2.5 text-center text-xs sm:px-3.5 sm:text-sm'
+        : 'px-3.5 text-sm whitespace-nowrap',
+    )}
   >
     {label}
   </span>
@@ -39,7 +45,7 @@ export const PromoSlide = ({ promo, priority }: PromoSlideProps) => {
         }
       : {
           to: promo.kind === 'bonus' ? routes.register : getPromoLink(promo.link),
-          stub: <PromoCta label={promo.ctaLabel} />,
+          stub: <PromoCta label={promo.ctaLabel} compact={promo.kind === 'showcase'} />,
         };
 
   const linkState =
