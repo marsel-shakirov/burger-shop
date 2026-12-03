@@ -186,6 +186,7 @@ BEGIN
         SELECT 'promos' AS entity, id, title AS source_label,
             md5(jsonb_build_array(kind, title, description, terms, value, value_caption, cta_label)::text) AS source_fingerprint
         FROM public.promos
+        WHERE kind IN ('coupon', 'bonus')
     )
     SELECT string_agg(
         format('%s/%s (%s)', entity, entity_id, coalesce(catalog.source_label, payload.source_label)),
