@@ -1,4 +1,4 @@
-export type PromoTheme = 'mustard' | 'pickle' | 'ketchup';
+export type PromoTheme = 'mustard' | 'pickle' | 'ketchup' | 'ice' | 'frappe';
 
 interface PromoTranslation {
   title: string;
@@ -16,6 +16,7 @@ interface PromoRowBase {
   terms: string;
   theme: PromoTheme;
   image_path: string | null;
+  display_image_paths: string[];
   product_id: number | null;
   menu_slug: string | null;
   category_slug: string | null;
@@ -36,4 +37,9 @@ interface BonusPromoRow extends PromoRowBase {
   cta_label: string;
 }
 
-export type PromoRow = CouponPromoRow | BonusPromoRow;
+interface ShowcasePromoRow extends PromoRowBase {
+  kind: 'showcase';
+  cta_label: string;
+}
+
+export type PromoRow = CouponPromoRow | BonusPromoRow | ShowcasePromoRow;

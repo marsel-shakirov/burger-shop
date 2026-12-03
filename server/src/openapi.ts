@@ -179,7 +179,7 @@ const promoBaseSchema = z.object({
   title: z.string(),
   description: z.string(),
   terms: z.string(),
-  theme: z.enum(['mustard', 'pickle', 'ketchup']),
+  theme: z.enum(['mustard', 'pickle', 'ketchup', 'ice', 'frappe']),
   link: promoLinkSchema.optional(),
   imageUrl: z.string().optional(),
   imageSrcSet: z.string().optional(),
@@ -199,6 +199,15 @@ const promoSchema = registry.register(
       value: z.string(),
       valueCaption: z.string(),
       ctaLabel: z.string(),
+    }),
+    promoBaseSchema.extend({
+      kind: z.literal('showcase'),
+      ctaLabel: z.string(),
+      displayImages: z
+        .array(z.object({ imageUrl: z.string(), imageSrcSet: z.string() }))
+        .min(1)
+        .max(3)
+        .optional(),
     }),
   ]),
 );

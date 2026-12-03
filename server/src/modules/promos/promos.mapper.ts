@@ -13,24 +13,29 @@ function toPromoLink(promo: PromoRow) {
 
 function localizePromo(promo: PromoRow): PromoRow {
   const { translation } = promo;
-  if (!translation || translation.value === null || translation.value_caption === null) {
-    return promo;
-  }
+  if (!translation) return promo;
 
   const texts = {
     title: translation.title,
     description: translation.description,
     terms: translation.terms,
-    value: translation.value,
-    value_caption: translation.value_caption,
   };
 
-  if (promo.kind === 'bonus') {
-    if (translation.cta_label === null) return promo;
+  if (promo.kind === 'showcase') {
+    if (!translation.cta_label?.trim()) return promo;
     return { ...promo, ...texts, cta_label: translation.cta_label };
   }
 
-  return { ...promo, ...texts };
+  if (translation.value === null || translation.value_caption === null) return promo;
+
+  const offer = { ...texts, value: translation.value, value_caption: translation.value_caption };
+
+  if (promo.kind === 'bonus') {
+    if (translation.cta_label === null) return promo;
+    return { ...promo, ...offer, cta_label: translation.cta_label };
+  }
+
+  return { ...promo, ...offer };
 }
 
 function toPromoDetails(promo: PromoRow) {
@@ -48,6 +53,14 @@ function toPromoDetails(promo: PromoRow) {
         value: promo.value,
         valueCaption: promo.value_caption,
         ctaLabel: promo.cta_label,
+      };
+    case 'showcase':
+      return {
+        kind: promo.kind,
+        ctaLabel: promo.cta_label,
+        ...(promo.display_image_paths.length && {
+          displayImages: promo.display_image_paths.map(toProductImage),
+        }),
       };
   }
 }

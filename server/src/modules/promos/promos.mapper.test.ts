@@ -11,6 +11,7 @@ const base = {
   terms: 'Не суммируется с другими акциями',
   theme: 'mustard',
   image_path: null,
+  display_image_paths: [],
   product_id: null,
   menu_slug: null,
   category_slug: null,
@@ -94,6 +95,59 @@ describe('toPromoResponse', () => {
     const response = toPromoResponse(bonus({ translation }));
 
     expect(response).toMatchObject({ title: translation.title, ctaLabel: translation.cta_label });
+  });
+
+  it('локализует витринный слайд без скидки и сохраняет ссылку на товар', () => {
+    const promo: PromoRow = {
+      ...base,
+      kind: 'showcase',
+      title: 'Тройной. С тремя сырами',
+      cta_label: 'Открыть бургер',
+      menu_slug: 'burgers',
+      category_slug: 'beef',
+      product_id: 1,
+      translation: {
+        ...translation,
+        title: 'Triple Patty. Three Cheeses.',
+        cta_label: 'View burger',
+        value: null,
+        value_caption: null,
+      },
+    };
+
+    expect(toPromoResponse(promo)).toEqual({
+      id: promo.id,
+      kind: 'showcase',
+      title: 'Triple Patty. Three Cheeses.',
+      description: translation.description,
+      terms: translation.terms,
+      theme: 'mustard',
+      ctaLabel: 'View burger',
+      link: { menu: 'burgers', category: 'beef', productId: 1 },
+    });
+    expect(toPromoResponse({ ...promo, translation: null })).toMatchObject({
+      title: 'Тройной. С тремя сырами',
+      ctaLabel: 'Открыть бургер',
+    });
+  });
+
+  it('передаёт фото витринного слайда в заданном порядке и ссылку на категорию', () => {
+    const displayImages = ['drinks/matcha', 'drinks/bumble', 'drinks/tonic'];
+
+    expect(
+      toPromoResponse({
+        ...base,
+        kind: 'showcase',
+        theme: 'ice',
+        cta_label: 'Холодные напитки',
+        menu_slug: 'drinks',
+        category_slug: 'cold',
+        display_image_paths: displayImages,
+      }),
+    ).toMatchObject({
+      displayImages: displayImages.map(toProductImage),
+      link: { menu: 'drinks', category: 'cold' },
+    });
   });
 
   it.each(['value', 'value_caption', 'cta_label'] as const)(

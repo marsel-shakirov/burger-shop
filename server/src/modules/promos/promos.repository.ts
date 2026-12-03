@@ -12,6 +12,14 @@ export async function findActivePromos(locale: CatalogLocale): Promise<PromoRow[
        promos.terms,
        promos.theme,
        promos.image_path,
+       ARRAY(
+         SELECT display_products.image_path
+         FROM promo_display_products
+         JOIN products AS display_products ON display_products.id = promo_display_products.product_id
+         WHERE promo_display_products.promo_id = promos.id
+           AND display_products.image_path IS NOT NULL
+         ORDER BY promo_display_products.position
+       ) AS display_image_paths,
        promos.value,
        promos.value_caption,
        promos.code,
